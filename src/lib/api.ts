@@ -28,6 +28,9 @@ export const api = {
     request<{ ok: true }>(`/progress/${moduleId}`, { method: "PUT", body: JSON.stringify({ step, completed }) }),
   getDeliverable: (moduleId: string) =>
     request<{ content: string; version: number; updated_at: string }>(`/deliverables/${moduleId}`),
+  getLab: <T>(moduleId: string) => request<{ state: T | null }>(`/labs/${moduleId}`),
+  saveLab: (moduleId: string, state: unknown) =>
+    request<{ ok: true }>(`/labs/${moduleId}`, { method: "PUT", body: JSON.stringify({ state }) }),
   saveDeliverable: (moduleId: string, content: string) =>
     request<{ ok: true }>(`/deliverables/${moduleId}`, { method: "PUT", body: JSON.stringify({ content }) }),
 };

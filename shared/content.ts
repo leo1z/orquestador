@@ -133,7 +133,7 @@ export const MODULES: Module[] = [
   { id: "01", phase: "F0", title: "Claude, ChatGPT y Gemini", lab: "El mismo pedido en las 3 apps, comparado", deliverable: "Mi mapa de herramientas", status: "pendiente" },
   { id: "02", phase: "F1", title: "Entender el problema", lab: "Clasificador problema / solución / idea", deliverable: "Problem statement y stakeholders", status: "pendiente" },
   { id: "03", phase: "F1", title: "Value Proposition Canvas y brief", lab: "Canvas interactivo con revisión de encaje", deliverable: "VPC y brief", status: "pendiente" },
-  { id: "04", phase: "F1", title: "Lógica y flujos", lab: "Flujo ejecutable con datos de prueba", deliverable: "Reglas, estados y flujo principal", status: "en-diseño" },
+  { id: "04", phase: "F1", title: "Lógica y flujos", lab: "Flujo ejecutable con datos de prueba", deliverable: "Reglas, estados y flujo principal", status: "listo" },
   { id: "05", phase: "F1", title: "MVP y validación", lab: "MoSCoW arrastrable y generador Gherkin", deliverable: "Alcance, criterios y casos de prueba", status: "pendiente" },
   { id: "06", phase: "F1", title: "PRD y TRD", lab: "Editor guiado con revisor de requisitos vagos", deliverable: "PRD y TRD", status: "pendiente" },
   { id: "07", phase: "F2", title: "UX", lab: "Armar un wireframe con bloques", deliverable: "User flows y wireframes", status: "pendiente" },

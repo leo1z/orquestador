@@ -35,12 +35,14 @@ Estructura de pantalla: objeto visual a la izquierda o al centro; a su lado el c
 
 ## Fichas
 
-### Módulo 04 · Lógica y flujos (primera ficha, base del diseño de pantallas)
+### Módulo 04 · Lógica y flujos (construido, `src/modules/m04/`)
 - Objetivo: convertir una idea en reglas que una máquina pueda seguir, incluido qué pasa cuando algo sale mal.
-- Conceptos: trigger, condition (IF/ELSE), action, state, edge case, loop.
-- Lab: un flujo ejecutable del caso A (escanear QR de stand → validar → otorgar pin). Piezas: trigger, condiciones, acciones, ramas. La persona agrega o cambia bloques eligiendo de listas y ejecuta con datos de prueba (código válido, ya usado, vencido, sin internet).
-- Retos: toda condición tiene rama ELSE · el código ya usado muestra un mensaje · una compra desbloquea una personalización · sin internet se guarda y reintenta · ningún camino termina sin respuesta al asistente.
-- Aplicar al caso: reglas, estados y flujo principal del caso de la persona.
-- Personaje: `lupa` con la pista "Cada IF necesita su ELSE. ¿Qué pasa si el QR ya fue usado?"
+- Concepto: la frase "Cuando [trigger], si [condición], entonces [acción]; si no, [otra acción]" y 6 términos que se abren con un ejemplo del pasaporte: Trigger, Condition (IF), ELSE, Action, State, Edge case.
+- Ejercicios (feedback inmediato, se puede reintentar): clasificar trigger/condición/acción con ejemplos de correo y facturas · encontrar el edge case de "cuando alguien paga, enviar recibo" · ordenar el flujo de préstamo de libros · completar el ELSE de un taller con cupos.
+- Lab: el flujo del QR arranca roto (solo "Otorgar pin", sin condiciones, compra sin acción). Constructor pieza → qué cambiar → valor, que escribe la instrucción en palabras. Piezas: condiciones (¿hay conexión?, ¿el código es del evento?, ¿primera vez en este stand?) con su ELSE, acción final y regla de compra. Pseudocódigo visible. 5 pruebas con datos (primera vez, mismo stand, QR de otro evento, sin señal, compra) que marcan el recorrido en el flujo y muestran lo que ve la persona y por qué falla. El orden importa: revisar el código sin revisar antes la conexión deja la app cargando.
+- Retos (7, se marcan solos): QR falso no da pin · doble escaneo no da doble pin · sin señal no se pierde · comprar desbloquea personalización · ninguna condición en silencio · la acción actualiza el progreso · las 5 pruebas pasan. Deshacer, reiniciar e historial de instrucciones; el estado se guarda en `lab_states`.
+- Aplicar al caso: toma el flujo final del lab y el lienzo; la persona escribe qué desbloquea una compra, elige estados y al menos 3 edge cases (o los suyos). Entregable en Markdown: guardar en expediente, descargar y copiar.
+- Check: 4 preguntas, 3 correctas habilitan "Completar módulo".
+- Personajes: `lupa` (concepto, ejercicios, lab) con la pista "Cada IF necesita su ELSE"; `estrellado` reemplaza a `lupa` en el lab cuando una prueba falla; `pensativo` en aplicar; `capa` al completar.
 
 Las demás fichas se escriben al empezar cada módulo. El contenido base de 02 a 05 y 13 viene del OPSA AI Lab (Problem Solving Studio y Case Studio).

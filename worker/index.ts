@@ -106,6 +106,35 @@ app.put("/deliverables/:moduleId", async (c) => {
   return c.json({ ok: true });
 });
 
+// Estado de un lab (JSON propio de cada módulo, máx. 30,000 caracteres).
+app.get("/labs/:moduleId", async (c) => {
+  const row = await c.env.DB.prepare("SELECT state, updated_at FROM lab_states WHERE user_id = ?1 AND module_id = ?2")
+    .bind(c.get("userId"), c.req.param("moduleId"))
+    .first<{ state: string; updated_at: string }>();
+  return row ? c.json({ state: JSON.parse(row.state), updatedAt: row.updated_at }) : c.json({ state: null });
+});
+
+app.put("/labs/:moduleId", async (c) => {
+  const moduleId = c.req.param("moduleId");
+  if (!isModuleId(moduleId)) return c.json({ error: "Módulo no válido" }, 400);
+  const raw = await c.req.text();
+  if (raw.length > 30_000) return c.json({ error: "El estado del lab es demasiado grande" }, 413);
+  let body: { state?: unknown };
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return c.json({ error: "El estado del lab no es JSON válido" }, 400);
+  }
+  if (typeof body.state !== "object" || body.state === null) return c.json({ error: "Falta el estado del lab" }, 400);
+  await c.env.DB.prepare(
+    `INSERT INTO lab_states (user_id, module_id, state) VALUES (?1, ?2, ?3)
+     ON CONFLICT(user_id, module_id) DO UPDATE SET state = ?3, updated_at = datetime('now')`,
+  )
+    .bind(c.get("userId"), moduleId, JSON.stringify(body.state))
+    .run();
+  return c.json({ ok: true });
+});
+
 app.notFound((c) => c.json({ error: "No existe" }, 404));
 
 export default app;
