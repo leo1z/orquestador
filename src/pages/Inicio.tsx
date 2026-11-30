@@ -1,6 +1,7 @@
 import { CASES, MODULES, PHASES } from "../../shared/content";
 import type { Me } from "../lib/api";
 import { Guide, Link, btnPrimary, btnSecondary } from "../components/ui";
+import { MODULE_CONTENT } from "../modules";
 
 export function Inicio({ me }: { me: Me }) {
   const done = new Set(me.progress.filter((p) => p.completed_at).map((p) => p.module_id));
@@ -40,7 +41,7 @@ export function Inicio({ me }: { me: Me }) {
 
       <section aria-labelledby="orbita-titulo">
         <h2 id="orbita-titulo" className="eyebrow text-ink-muted">La órbita · {MODULES.length} módulos en {PHASES.length} fases</h2>
-        <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
+        <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {PHASES.map((phase) => {
             const mods = MODULES.filter((m) => m.phase === phase.id);
             const complete = mods.every((m) => done.has(m.id));
@@ -52,9 +53,23 @@ export function Inicio({ me }: { me: Me }) {
               >
                 <p className="eyebrow text-ink-muted">{phase.id} {complete ? "· ✓" : current ? "· aquí" : ""}</p>
                 <p className="mt-1 font-display font-bold">{phase.name}</p>
-                <p className="mt-1 text-sm text-ink-muted">
-                  Módulos {mods[0].id}–{mods[mods.length - 1].id}
-                </p>
+                <ol className="mt-3 grid list-none gap-1 p-0">
+                  {mods.map((m) => (
+                    <li key={m.id}>
+                      <Link
+                        href={`/modulo/${m.id}`}
+                        className="grid min-h-11 grid-cols-[28px_1fr] items-center gap-2 rounded-[14px] px-2 py-1 text-sm text-ink no-underline hover:bg-space-950"
+                      >
+                        <span className="font-mono text-xs text-ink-muted">{m.id}</span>
+                        <span>
+                          {done.has(m.id) && <span className="text-violet-text">✓ </span>}
+                          {m.title}
+                          {!MODULE_CONTENT[m.id] && <span className="block text-xs text-ink-muted">En construcción</span>}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
               </li>
             );
           })}

@@ -1,3 +1,4 @@
+import { setReview, useReview } from "../lib/review";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { navigate } from "../lib/router";
 
@@ -37,6 +38,7 @@ export function Guide({ character, alt, children }: { character: Character; alt:
 }
 
 export function Shell({ children }: { children: ReactNode }) {
+  const review = useReview();
   return (
     <div className="min-h-screen">
       <header className="flex items-center justify-between gap-4 px-5 py-5 md:px-10">
@@ -46,6 +48,11 @@ export function Shell({ children }: { children: ReactNode }) {
         <nav aria-label="Principal" className="flex gap-1 text-sm">
           <Link href="/" className="rounded-full px-3 py-2 text-ink-muted no-underline hover:text-ink">Mapa</Link>
           <Link href="/expediente" className="rounded-full px-3 py-2 text-ink-muted no-underline hover:text-ink">Expediente</Link>
+          {review && (
+            <button type="button" onClick={() => setReview(false)} className="min-h-11 rounded-full border border-violet px-3 text-violet-text" title="Salir del modo revisión">
+              Revisión · salir
+            </button>
+          )}
         </nav>
       </header>
       <main className="px-5 pb-16 md:px-10">{children}</main>

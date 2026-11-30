@@ -3,6 +3,7 @@ import { MODULES, MODULE_STEPS, PHASES } from "../../shared/content";
 import { api, type Me } from "../lib/api";
 import { Guide, Link, btnPrimary, btnSecondary } from "../components/ui";
 import { MODULE_CONTENT } from "../modules";
+import { useReview } from "../lib/review";
 import type { ModuleStep } from "../modules/types";
 
 // Estructura del módulo con sus 5 pasos. Si el módulo tiene contenido propio en
@@ -121,6 +122,8 @@ function CustomStep({
   completed: boolean;
 }) {
   const { Component, guide, notReady } = def;
+  const review = useReview();
+  const canComplete = ready || review;
   const last = step === MODULE_STEPS.length - 1;
   return (
     <div className={`grid gap-6 ${guide ? "lg:grid-cols-[minmax(0,1fr)_300px]" : ""}`}>
@@ -129,7 +132,12 @@ function CustomStep({
         <Component me={me} onReady={setReady} />
         {error && <p role="alert" className="m-0 font-bold text-coral-ink">{error}</p>}
         <div className="mt-2 grid gap-3 border-t border-[#d6cfc0] pt-5">
-          {!ready && notReady && <p className="m-0 text-sm text-panel-muted">{notReady}</p>}
+          {!ready && notReady && (
+            <p className="m-0 text-sm text-panel-muted">
+              {notReady}
+              {review && last && " Modo revisión: puedes completarlo igual."}
+            </p>
+          )}
           {last && completed && (
             <div className="grid grid-cols-[96px_1fr] items-center gap-4">
               <img src="/characters/capa.webp" alt="Astronauta de Antimateria con capa" className="h-28 w-full object-contain" />
@@ -142,7 +150,7 @@ function CustomStep({
                 Siguiente: {MODULE_STEPS[step + 1]}
               </button>
             ) : (
-              <button type="button" className={`${btnPrimary} disabled:opacity-40`} disabled={!ready} onClick={() => goTo(4, true)}>
+              <button type="button" className={`${btnPrimary} disabled:opacity-40`} disabled={!canComplete} onClick={() => goTo(4, true)}>
                 {completed ? "Módulo completado" : "Completar módulo"}
               </button>
             )}
