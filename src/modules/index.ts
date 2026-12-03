@@ -2,6 +2,8 @@ import type { ModuleDef } from "./types";
 import { Lab00 } from "./m00/Lab";
 import { Lab01 } from "./m01/Lab";
 import { Lab02 } from "./m02/Lab";
+import { Lab03 } from "./m03/Lab";
+import { Aplicar03, Concepto03, Ejemplos03, Refuerzo03 } from "./m03/Steps";
 import { Aplicar02, Concepto02, Ejemplos02, Refuerzo02 } from "./m02/Steps";
 import { Aplicar01, Concepto01, Ejemplos01, Refuerzo01 } from "./m01/Steps";
 import { Aplicar00, Concepto00, Ejemplos00, Refuerzo00 } from "./m00/Steps";
@@ -33,6 +35,13 @@ export const MODULE_CONTENT: Partial<Record<string, ModuleDef>> = {
     { Component: Lab02, notReady: "Te faltan retos del lab. Puedes seguir y volver cuando tengas la tabla y el JSON de tu IA." },
     { Component: Refuerzo02, guide: { ...lupa, text: "Pregúntate siempre: ¿esto lo va a leer una persona o una máquina?" }, notReady: "Te falta resolver ejercicios, arreglar el JSON o aprobar el check (3 de 4)." },
     { Component: Aplicar02, guide: { character: "pensativo", alt: "Astronauta de Antimateria pensando", text: "Guarda esta plantilla en tu Proyecto o Gem: la vas a reutilizar." }, notReady: "Usa al menos 4 piezas y guarda tu plantilla en el expediente." },
+  ],
+  "03": [
+    { Component: Concepto03, guide: { character: "senala", alt: "Astronauta de Antimateria señalando", text: "Toca cada escalón: abajo lo que ya conoces, arriba lo que hace el trabajo por ti." } },
+    { Component: Ejemplos03, guide: { ...lupa, text: "Elige antes de leer la explicación: así se nota qué ya sabías." }, notReady: "Te faltan pares por elegir. Puedes seguir y volver después." },
+    { Component: Lab03, notReady: "Te faltan pruebas o tu nota. Puedes seguir y volver cuando las hagas." },
+    { Component: Refuerzo03, guide: { ...lupa, text: "Pregúntate: ¿esto es una respuesta, una pieza, un asistente o algo que corre solo?" }, notReady: "Te falta resolver ejercicios o aprobar el check (3 de 4)." },
+    { Component: Aplicar03, guide: { character: "pensativo", alt: "Astronauta de Antimateria pensando", text: "No tienes que usarlo todo. Elige lo que de verdad le sirve a tu negocio." }, notReady: "Elige tu caso, marca al menos 4 partes y guarda tu entregable." },
   ],
   "06": [
     { Component: Concepto06, guide: { ...lupa, text: "Cada IF necesita su ELSE. Vas a ver por qué en el Lab." } },

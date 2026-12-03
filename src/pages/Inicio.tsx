@@ -16,12 +16,12 @@ export function Inicio({ me }: { me: Me }) {
         <div>
           <p className="eyebrow text-violet-text">Hola{name} · {PHASES.find((p) => p.id === currentPhase)?.name}</p>
           <h1 className="mt-3 max-w-2xl font-display text-4xl font-bold leading-[1.04] tracking-tight md:text-5xl">
-            {caso ? `Tu misión: ${caso.name.toLowerCase()}` : "Elige el caso que vas a construir"}
+            {caso ? `Tu misión: ${caso.name.toLowerCase()}` : "Primero, prepárate y prueba la IA"}
           </h1>
           <p className="mt-4 max-w-xl text-ink-muted">
             {caso
               ? `Llevas ${me.deliverables.length} de ${MODULES.length} entregables. Sigue con el módulo ${next.id}: ${next.title}.`
-              : "Cada caso es una plantilla que personalizas con algo real de tu vida. Lo llevarás por los 27 módulos hasta desplegarlo y lanzarlo."}
+              : "En la fase F0 configuras tus herramientas gratis y pruebas todo lo que puede hacer la IA. Al final del módulo 03 eliges tu caso y lo llevas hasta publicarlo."}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             {caso ? (
@@ -30,12 +30,15 @@ export function Inicio({ me }: { me: Me }) {
                 <Link href="/expediente" className={btnSecondary}>Ver mi expediente</Link>
               </>
             ) : (
-              <Link href="/caso" className={btnPrimary}>Elegir mi caso</Link>
+              <>
+                <Link href={`/modulo/${next.id}`} className={btnPrimary}>Empezar · {next.id} {next.title}</Link>
+                <Link href="/caso" className={btnSecondary}>Ver los casos</Link>
+              </>
             )}
           </div>
         </div>
         <Guide character="senala-arriba" alt="Astronauta de Antimateria señalando la fase actual">
-          {caso ? "Tu fase actual está marcada en la órbita." : "Empieza por elegir tu caso: todo lo demás se arma sobre él."}
+          {caso ? "Tu fase actual está marcada en la órbita." : "Empieza por el módulo 00: en una sesión tienes tu kit listo."}
         </Guide>
       </section>
 

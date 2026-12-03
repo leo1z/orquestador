@@ -134,7 +134,7 @@ export const MODULES: Module[] = [
   { id: "00", phase: "F0", title: "El orquestador y el kit gratis", lab: "Setup paso a paso y comparador gratis vs pago", deliverable: "Cuentas creadas y kit de herramientas", status: "listo" },
   { id: "01", phase: "F0", title: "Cómo funciona una IA", lab: "Ventana de contexto y selector de app, modelo, esfuerzo y función", deliverable: "Mi guía de uso de IA", status: "listo" },
   { id: "02", phase: "F0", title: "Pedirle bien a una IA", lab: "Armador de pedidos con respuesta en Markdown y JSON validada", deliverable: "Plantilla de pedido y un JSON validado", status: "listo" },
-  { id: "03", phase: "F0", title: "Lo que puedes construir con IA", lab: "Recorrido por artifacts, canvas, tareas programadas, skills y más, con pruebas cortas", deliverable: "Mis primeras pruebas y la elección de mi caso", status: "pendiente" },
+  { id: "03", phase: "F0", title: "Lo que puedes construir con IA", lab: "Recorrido por artifacts, canvas, tareas programadas, skills y más, con pruebas cortas", deliverable: "Mis primeras pruebas y la elección de mi caso", status: "listo" },
   { id: "04", phase: "F1", title: "Entender el problema", lab: "Encontrar el problema real, revisar el statement y mapear stakeholders", deliverable: "Problem statement y mapa de stakeholders", status: "pendiente" },
   { id: "05", phase: "F1", title: "Propuesta de valor y brief", lab: "Value Proposition Canvas con la forma original y revisión de encaje", deliverable: "VPC y brief", status: "pendiente" },
   { id: "06", phase: "F1", title: "Lógica y flujos", lab: "Flujo del pedido ejecutable con pruebas, cazador de edge cases y Make", deliverable: "Reglas, estados y edge cases", status: "listo" },

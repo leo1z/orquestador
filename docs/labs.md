@@ -64,6 +64,16 @@ Estructura de pantalla: objeto visual a la izquierda o al centro; a su lado el c
 - Aplicar al caso: plantilla de pedido para una tarea frecuente del negocio con las 6 piezas, más el JSON del catálogo validado. Markdown.
 - Personajes: `senala` (concepto), `lupa` (ejemplos y refuerzo), `estrellado` en el validador cuando hay error, `pensativo` (aplicar).
 
+### Módulo 03 · Lo que puedes construir con IA (`src/modules/m03/`)
+- Objetivo: ver con ejemplos reales todo lo que se puede lograr con IA más allá del chat, probarlo en su propia cuenta y elegir el caso con eso en la cabeza. Es el puente entre la F0 y el proyecto.
+- Concepto: una escalera de 5 niveles que se toca (respuestas → piezas que se usan → asistentes que conocen tu trabajo → trabajo que corre solo → personalizar la herramienta). Cada capacidad trae su nombre en inglés, qué es en español, en qué app está, si es gratis o de pago y un ejemplo real con su fuente: Artifacts, Canvas, Sites, Projects y Gems, Skills, Connectors, Deep Research, NotebookLM, tareas programadas, Claude Code, mods y hooks.
+- Ejemplos: 3 pares bien/mal hecho (calculadora en texto o en un Artifact, recordar a mano o con una tarea programada, repetir instrucciones o guardarlas en un Proyecto o Skill).
+- Lab (experimentar): galería de 6 pruebas cortas con cuentas gratis (Artifact o Canvas, Proyecto o Gem, Deep Research, imagen de producto, NotebookLM, conector), cada una con su pedido para copiar, pasos y «¿cómo te fue?» con ayuda si falló. Las capacidades de pago se muestran con lo que hace la gente, sin pedir que las paguen. Retos: 4 pruebas hechas, al menos 2 apps distintas y una nota de lo aprendido.
+- Refuerzo: «¿qué capacidad usarías?» en 6 situaciones y check de 4 preguntas (3 correctas).
+- Aplicar al caso: qué capacidades usaría Mi emprendimiento y en qué parte, más la elección del caso (enlace al lienzo). Completar pide haber elegido caso. Markdown con las pruebas hechas, lo aprendido y las ideas para el caso.
+- Datos y fuentes en `src/modules/m03/capabilities.ts`, verificados el 3 de diciembre de 2026.
+- Personajes: `senala` (concepto), `lupa` (ejemplos y refuerzo), `estrellado` cuando una prueba no salió, `pensativo` (aplicar), `capa` al completar.
+
 ### Módulo 06 · Lógica y flujos (construido, `src/modules/m06/`)
 - Objetivo: convertir una idea en reglas que una máquina pueda seguir, pensando en nodos, incluido qué pasa cuando algo sale mal.
 - Concepto: la frase "Cuando [trigger], si [condición], entonces [acción]; si no, [otra acción]", qué son los nodos, y 9 términos que se abren con un ejemplo de la tienda: Trigger, Condition (IF), ELSE, Router, Action, Loop, Error handler, State, Edge case.
