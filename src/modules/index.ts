@@ -1,6 +1,8 @@
 import type { ModuleDef } from "./types";
 import { Lab00 } from "./m00/Lab";
 import { Lab01 } from "./m01/Lab";
+import { Lab02 } from "./m02/Lab";
+import { Aplicar02, Concepto02, Ejemplos02, Refuerzo02 } from "./m02/Steps";
 import { Aplicar01, Concepto01, Ejemplos01, Refuerzo01 } from "./m01/Steps";
 import { Aplicar00, Concepto00, Ejemplos00, Refuerzo00 } from "./m00/Steps";
 import { Lab06 } from "./m06/Lab";
@@ -24,6 +26,13 @@ export const MODULE_CONTENT: Partial<Record<string, ModuleDef>> = {
     { Component: Lab01, notReady: "Te faltan retos del lab. Puedes seguir y volver cuando hayas probado las 3 apps." },
     { Component: Refuerzo01, guide: { ...lupa, text: "Si dudas, piensa: ¿esto es un dato de hoy, una cuenta difícil o algo que se repite?" }, notReady: "Te falta resolver ejercicios o aprobar el check (3 de 4)." },
     { Component: Aplicar01, guide: { character: "pensativo", alt: "Astronauta de Antimateria pensando", text: "Tu guía no es definitiva: ajústala cuando una app te funcione mejor." }, notReady: "Completa las 6 tareas, elige al menos 3 reglas y guarda tu guía." },
+  ],
+  "02": [
+    { Component: Concepto02, guide: { character: "senala", alt: "Astronauta de Antimateria señalando", text: "Edita el Markdown y toca cada parte del JSON: se aprende más tocando que leyendo." } },
+    { Component: Ejemplos02, guide: { ...lupa, text: "Elige antes de leer la explicación: así se nota qué ya sabías." }, notReady: "Te faltan pares por elegir. Puedes seguir y volver después." },
+    { Component: Lab02, notReady: "Te faltan retos del lab. Puedes seguir y volver cuando tengas la tabla y el JSON de tu IA." },
+    { Component: Refuerzo02, guide: { ...lupa, text: "Pregúntate siempre: ¿esto lo va a leer una persona o una máquina?" }, notReady: "Te falta resolver ejercicios, arreglar el JSON o aprobar el check (3 de 4)." },
+    { Component: Aplicar02, guide: { character: "pensativo", alt: "Astronauta de Antimateria pensando", text: "Guarda esta plantilla en tu Proyecto o Gem: la vas a reutilizar." }, notReady: "Usa al menos 4 piezas y guarda tu plantilla en el expediente." },
   ],
   "06": [
     { Component: Concepto06, guide: { ...lupa, text: "Cada IF necesita su ELSE. Vas a ver por qué en el Lab." } },

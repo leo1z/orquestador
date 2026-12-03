@@ -53,4 +53,4 @@ npm run deploy             # build + wrangler deploy (la D1 remota ya existe y t
 
 ## Estado actual
 
-**Etapa 0 (fundaciones)** en curso: base desplegable con sesión anónima por cookie, selector de caso con lienzo de 5 preguntas, mapa de fases, estructura de módulo con sus 5 pasos y expediente. Módulos 00, 01 y 06 construidos con el caso A. Siguiente: módulos 02 y 03 (F0), luego 04 a 08 (ver el doc del currículo).
+**Etapa 0 (fundaciones)** en curso: base desplegable con sesión anónima por cookie, selector de caso con lienzo de 5 preguntas, mapa de fases, estructura de módulo con sus 5 pasos y expediente. Módulos 00, 01, 02 y 06 construidos con el caso A. Siguiente: módulo 03 (F0), luego 04 a 08 (ver el doc del currículo).

@@ -55,6 +55,15 @@ Estructura de pantalla: objeto visual a la izquierda o al centro; a su lado el c
 - Datos de modelos y funciones en `src/modules/m01/apps.ts` con fecha de verificación; los nombres de modelos cambian seguido y no se enseñan de memoria.
 - Personajes: `senala` (concepto), `lupa` (ejemplos y refuerzo), `estrellado` en el lab cuando la IA olvida, `pensativo` (aplicar).
 
+### Módulo 02 · Pedirle bien a una IA (`src/modules/m02/`)
+- Objetivo: estructurar pedidos con buenas prácticas y pedir la respuesta en el formato que sirve: Markdown para leer y pegar, JSON para que otra máquina lo use.
+- Concepto: las 6 piezas de un pedido (rol, tarea, contexto, formato, ejemplos, restricciones) con su ejemplo de la tienda; Markdown con editor y vista previa en vivo; JSON (claves, valores, listas, objetos, tipos) con un ejemplo que se toca; iterar y verificar.
+- Ejemplos: 3 pares bien/mal hecho (pedido vago o estructurado, respuesta en párrafo o en tabla, JSON sin campos definidos o con campos y tipos).
+- Lab (experimentar y resolver), 3 partes: (1) armador por piezas que muestra cómo cambia la respuesta simulada al sumar cada pieza; (2) tabla en Markdown: copia el pedido a su IA, pega la respuesta y el lab revisa que haya una tabla con las columnas pedidas; (3) JSON: copia el pedido del catálogo, pega la respuesta y el validador explica en español cada error (comillas, comas, campos, tipos). Retos que se marcan solos.
+- Refuerzo: «¿Markdown o JSON?» en 6 situaciones, arreglar un JSON roto con el validador en vivo y check de 4 preguntas (3 correctas).
+- Aplicar al caso: plantilla de pedido para una tarea frecuente del negocio con las 6 piezas, más el JSON del catálogo validado. Markdown.
+- Personajes: `senala` (concepto), `lupa` (ejemplos y refuerzo), `estrellado` en el validador cuando hay error, `pensativo` (aplicar).
+
 ### Módulo 06 · Lógica y flujos (construido, `src/modules/m06/`)
 - Objetivo: convertir una idea en reglas que una máquina pueda seguir, pensando en nodos, incluido qué pasa cuando algo sale mal.
 - Concepto: la frase "Cuando [trigger], si [condición], entonces [acción]; si no, [otra acción]", qué son los nodos, y 9 términos que se abren con un ejemplo de la tienda: Trigger, Condition (IF), ELSE, Router, Action, Loop, Error handler, State, Edge case.
