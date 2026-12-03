@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { StepProps } from "../types";
+import { ChatSimulado } from "../../components/sim";
 import { Deliverable, Exercise, PairPicker, Quiz, ScenarioList, allRight, chip, type Pair, type QuizItem, type Scenario } from "../shared";
 import { APPS, FEATURES, SOURCES, VERIFIED_ON, type AppId, type Availability } from "./apps";
 
@@ -35,14 +36,18 @@ export function Concepto01() {
   const [temp, setTemp] = useState(0.7);
   const dist = withTemp(temp);
   const [sample, setSample] = useState<string | null>(null);
+  const [batch, setBatch] = useState<string[]>([]);
   const [feature, setFeature] = useState(FEATURES[0].id);
   const f = FEATURES.find((x) => x.id === feature)!;
 
-  function generate() {
+  function pickWord() {
     let r = Math.random();
-    for (const d of dist) { r -= d.q; if (r <= 0) return setSample(d.w); }
-    setSample(dist[dist.length - 1].w);
+    for (const d of dist) { r -= d.q; if (r <= 0) return d.w; }
+    return dist[dist.length - 1].w;
   }
+  const generate = () => { setSample(pickWord()); setBatch([]); };
+  const generate10 = () => { setBatch(Array.from({ length: 10 }, pickWord)); setSample(null); };
+  const absurd = batch.filter((w) => ["azules", "voladores"].includes(w)).length;
 
   return (
     <div className="grid gap-8">
@@ -60,7 +65,7 @@ export function Concepto01() {
         </label>
         <div className="flex flex-wrap gap-1" aria-label="Tokens aproximados">
           {tokens.map((t, i) => (
-            <span key={i} className={`rounded-[6px] px-1.5 py-0.5 font-mono text-xs ${i % 2 ? "bg-violet-soft text-ink" : "bg-panel-sunk"}`}>{t}</span>
+            <span key={`${i}-${t}`} className={`anim-pop rounded-[6px] px-1.5 py-0.5 font-mono text-xs ${i % 2 ? "bg-violet-deep text-on-violet" : "bg-panel-ink text-ink"}`}>{t}</span>
           ))}
         </div>
         <p className="m-0 text-sm text-panel-muted">{tokens.length} tokens aproximados para {text.length} caracteres. Cada IA corta distinto; en español suelen salir más tokens que en inglés.</p>
@@ -74,7 +79,7 @@ export function Concepto01() {
         </p>
         <label className="grid gap-1 text-sm">
           <span>Temperatura: <strong>{temp.toFixed(1)}</strong></span>
-          <input type="range" min={0.2} max={2} step={0.1} value={temp} onChange={(e) => { setTemp(Number(e.target.value)); setSample(null); }} className="min-h-11 accent-violet" />
+          <input type="range" min={0.2} max={2} step={0.1} value={temp} onChange={(e) => { setTemp(Number(e.target.value)); setSample(null); setBatch([]); }} className="min-h-11 accent-violet" />
         </label>
         <ul className="m-0 grid list-none gap-1 p-0">
           {dist.map((d) => (
@@ -86,9 +91,25 @@ export function Concepto01() {
           ))}
         </ul>
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={generate} className="min-h-11 rounded-full bg-violet px-4 text-sm font-bold text-on-violet">Generar</button>
+          <button type="button" onClick={generate} className="min-h-11 rounded-full border-2 border-panel-ink px-4 text-sm font-bold">Generar 1</button>
+          <button type="button" onClick={generate10} className="min-h-11 rounded-full bg-violet px-4 text-sm font-bold text-on-violet">Generar 10</button>
           {sample && <p className="m-0 text-sm" aria-live="polite">«Los pasteles de Valeria son <strong>{sample}</strong>.» {["azules", "voladores"].includes(sample) ? "Suena seguro, pero es absurdo: así se ve una alucinación." : ""}</p>}
         </div>
+        {batch.length > 0 && (
+          <div className="grid gap-2" aria-live="polite">
+            <ol className="m-0 grid list-none gap-1 p-0 sm:grid-cols-2">
+              {batch.map((w, i) => (
+                <li key={i} className="anim-enter text-sm" style={{ animationDelay: `${i * 60}ms` }}>
+                  <span className="font-mono text-xs text-panel-muted">{i + 1}. </span>Los pasteles de Valeria son{" "}
+                  <strong className={["azules", "voladores"].includes(w) ? "text-coral-ink line-through" : ""}>{w}</strong>
+                </li>
+              ))}
+            </ol>
+            <p className={`m-0 text-sm font-bold ${absurd ? "text-coral-ink" : "text-violet-deep"}`}>
+              {absurd} de 10 absurdas a temperatura {temp.toFixed(1)}. {absurd ? "Sube y baja la temperatura y vuelve a generar: mira cómo cambia." : "Prueba a subir la temperatura y generar de nuevo."}
+            </p>
+          </div>
+        )}
       </section>
 
       <section className="grid gap-3">
@@ -170,13 +191,6 @@ const PAIRS: Pair[] = [
     why: "Varias cuentas encadenadas son justo donde el modo rápido se equivoca. Pensar más ayuda, y verificar es obligatorio cuando hay dinero de por medio.",
   },
   {
-    title: "Saber cuánto cobra hoy la competencia",
-    a: "«Busca en internet cuánto cobran hoy 3 reposterías de mi ciudad por un pastel de 20 porciones y dame las fuentes.»",
-    b: "«¿Cuánto cobran las reposterías de mi ciudad por un pastel de 20 porciones?»",
-    good: "a",
-    why: "Sin búsqueda, la IA responde con lo que vio en su entrenamiento o inventa una cifra creíble. Con búsqueda y fuentes, puedes revisar de dónde sale.",
-  },
-  {
     title: "Organizar el trabajo del negocio",
     a: "Una sola conversación de semanas donde se mezcla el menú, Instagram, los proveedores y las cuentas.",
     b: "Un Proyecto con el menú y el tono del negocio, y una conversación nueva para cada tema.",
@@ -187,10 +201,41 @@ const PAIRS: Pair[] = [
 
 export function Ejemplos01({ onReady }: StepProps) {
   const [picks, setPicks] = useState<Record<number, string>>({});
-  const done = PAIRS.every((_, i) => picks[i] !== undefined);
+  const [search, setSearch] = useState(false);
+  const [asked, setAsked] = useState<Set<string>>(new Set());
+  const [run, setRun] = useState(0);
+  const triedBoth = asked.has("on") && asked.has("off");
+  const done = PAIRS.every((_, i) => picks[i] !== undefined) && triedBoth;
   useEffect(() => onReady?.(done), [done]); // eslint-disable-line react-hooks/exhaustive-deps
+  const q = "¿Cuánto cobran hoy las reposterías de mi ciudad por un pastel de 20 porciones?";
+  const lastOn = run > 0 && search;
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-6">
+      <section className="grid gap-3 rounded-[14px] bg-panel-sunk p-4">
+        <h3 className="m-0 font-display text-base font-bold">Pruébalo: preguntar precios de hoy, con y sin búsqueda</h3>
+        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="grid content-start gap-3">
+            <p className="m-0 text-sm">Haz la misma pregunta dos veces: una sin búsqueda y otra con <strong>Web search</strong> activada.</p>
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+              <input type="checkbox" checked={search} onChange={() => setSearch(!search)} className="size-5 accent-violet" />
+              <span>Web search {search ? "activada" : "apagada"}</span>
+            </label>
+            <button type="button" onClick={() => { setRun((n) => n + 1); setAsked(new Set([...asked, search ? "on" : "off"])); }} className="min-h-11 w-fit rounded-full border-2 border-panel-ink px-4 text-sm font-bold">Preguntar</button>
+            <p className="m-0 text-sm text-panel-muted">Probaste: {asked.has("off") ? "✓ sin búsqueda" : "sin búsqueda pendiente"} · {asked.has("on") ? "✓ con búsqueda" : "con búsqueda pendiente"}</p>
+            {triedBoth && <p className="anim-enter m-0 text-sm font-bold text-violet-deep">Las dos respuestas suenan igual de seguras. La diferencia es que una tiene de dónde salió y la otra no: esa es la que puedes verificar.</p>}
+          </div>
+          <ChatSimulado
+            title={search ? "Con Web search" : "Sin búsqueda"}
+            runKey={run}
+            messages={run === 0 ? [{ from: "ia", text: "Activa o apaga la búsqueda y pregunta." }] : [
+              { from: "user", text: q },
+              lastOn
+                ? { from: "ia", text: <>Encontré 3: <strong>L 520</strong>, <strong>L 600</strong> y <strong>L 650</strong>. Fuentes: 3 perfiles de Instagram revisados hoy.</>, tag: { label: "con fuente", tone: "ok" } }
+                : { from: "ia", text: <>Normalmente cobran entre <strong>L 350 y L 400</strong>.</>, tag: { label: "sin fuente: puede ser inventado", tone: "bad" } },
+            ]}
+          />
+        </div>
+      </section>
       <p className="m-0 max-w-3xl">En cada par, elige cuál está bien hecho antes de ver por qué.</p>
       <PairPicker pairs={PAIRS} picks={picks} setPicks={setPicks} />
     </div>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../../lib/api";
 import type { StepProps } from "../types";
 import { chip } from "../shared";
+import { ChatSimulado } from "../../components/sim";
 import { APPS, type AppId } from "./apps";
 
 /* ───────── Parte 1: ventana de contexto ───────── */
@@ -26,13 +27,13 @@ type Fn = "ninguna" | "search" | "research" | "project" | "canvas" | "images";
 const MODES: Record<Mode, string> = { rapido: "Rápido", pensar: "Pensar más" };
 const FNS: Record<Fn, string> = { ninguna: "Ninguna", search: "Web search", research: "Deep Research", project: "Proyecto o Gem", canvas: "Canvas o Artifacts", images: "Imágenes" };
 
-const TASKS: { task: string; modes: Mode[]; fns: Fn[]; why: string }[] = [
-  { task: "Calcular cuánto cuesta hacer un pastel con 9 ingredientes y ponerle precio", modes: ["pensar"], fns: ["ninguna", "canvas"], why: "Varias operaciones encadenadas: pensar más reduce errores de cálculo. No necesita internet." },
-  { task: "Saber cuánto cobra hoy la competencia por un pastel de 20 porciones", modes: ["rapido", "pensar"], fns: ["search"], why: "Son datos de hoy: sin búsqueda la IA inventa o responde con datos viejos." },
-  { task: "Escribir 5 descripciones cortas de productos", modes: ["rapido"], fns: ["ninguna", "project"], why: "Tarea simple: el modo rápido alcanza y no gasta límite. Si ya tienes un Proyecto con el tono del negocio, mejor." },
-  { task: "Comparar 3 proveedores de cajas con precios y fuentes", modes: ["rapido", "pensar"], fns: ["research"], why: "Necesita leer muchas fuentes y citarlas: eso es Deep Research." },
-  { task: "Que la IA siempre conozca el menú y el tono del negocio sin repetirlo", modes: ["rapido", "pensar"], fns: ["project"], why: "Un Proyecto o Gem guarda instrucciones y archivos que se leen en cada conversación." },
-  { task: "Crear una calculadora de precios que puedas volver a usar", modes: ["pensar"], fns: ["canvas"], why: "El resultado es una herramienta que vas a usar y editar: Canvas o Artifacts. Pensar más ayuda a que las fórmulas salgan bien." },
+const TASKS: { task: string; modes: Mode[]; fns: Fn[]; why: string; good: string; badFn: string; badMode: string }[] = [
+  { task: "Calcular cuánto cuesta hacer un pastel con 9 ingredientes y ponerle precio", modes: ["pensar"], fns: ["ninguna", "canvas"], why: "Varias operaciones encadenadas: pensar más reduce errores de cálculo. No necesita internet.", good: "Sumé los 9 ingredientes paso a paso: costo L 318. Con 40% de ganancia, precio sugerido L 445.", badFn: "Busqué en internet precios de pasteles y te muestro 10 páginas… pero no calculé tu costo.", badMode: "Costo total: L 287. Precio sugerido: L 402. (Se saltó dos ingredientes al sumar)." },
+  { task: "Saber cuánto cobra hoy la competencia por un pastel de 20 porciones", modes: ["rapido", "pensar"], fns: ["search"], why: "Son datos de hoy: sin búsqueda la IA inventa o responde con datos viejos.", good: "Encontré 3 reposterías: L 520, L 600 y L 650. Fuentes: sus perfiles de Instagram de esta semana.", badFn: "Normalmente cobran unos L 400. (Inventado: no buscó, no hay fuente).", badMode: "Encontré 3 reposterías: L 520, L 600 y L 650, con sus fuentes." },
+  { task: "Escribir 5 descripciones cortas de productos", modes: ["rapido"], fns: ["ninguna", "project"], why: "Tarea simple: el modo rápido alcanza y no gasta límite. Si ya tienes un Proyecto con el tono del negocio, mejor.", good: "1. Chocolate intenso con ganache. 2. Tres leches suave y fresco. 3. Fresa natural de temporada… (en 3 segundos)", badFn: "Abrió una investigación de 5 minutos para escribir 5 frases.", badMode: "Pensó 40 segundos y gastó límite para 5 frases que salían igual de bien en modo rápido." },
+  { task: "Comparar 3 proveedores de cajas con precios y fuentes", modes: ["rapido", "pensar"], fns: ["research"], why: "Necesita leer muchas fuentes y citarlas: eso es Deep Research.", good: "Informe de 2 páginas: 3 proveedores, precio por caja, mínimo de compra y entrega, con 12 fuentes citadas.", badFn: "Te recomiendo Cajas El Sol y Empaques Norte. (Nombres sin fuente: podrían no existir).", badMode: "Informe de 2 páginas: 3 proveedores comparados con 12 fuentes citadas." },
+  { task: "Que la IA siempre conozca el menú y el tono del negocio sin repetirlo", modes: ["rapido", "pensar"], fns: ["project"], why: "Un Proyecto o Gem guarda instrucciones y archivos que se leen en cada conversación.", good: "(En un chat nuevo del Proyecto) ¡Hola! Sí tenemos tres leches; para el sábado necesito tu pedido el jueves.", badFn: "(En un chat nuevo) ¿De qué negocio me hablas? No tengo tu menú.", badMode: "(En un chat nuevo del Proyecto) ¡Hola! Sí tenemos tres leches; para el sábado necesito tu pedido el jueves." },
+  { task: "Crear una calculadora de precios que puedas volver a usar", modes: ["pensar"], fns: ["canvas"], why: "El resultado es una herramienta que vas a usar y editar: Canvas o Artifacts. Pensar más ayuda a que las fórmulas salgan bien.", good: "Abrí una calculadora en el panel: escribes costos y horas, y te da el precio. Pruébala.", badFn: "Para calcular el precio, suma los costos y multiplica por 1.4. (Solo texto: no hay herramienta).", badMode: "Abrí una calculadora en el panel… pero el porcentaje de ganancia se aplica dos veces." },
 ];
 
 /* ───────── Parte 3: prueba real ───────── */
@@ -67,6 +68,8 @@ export function Lab01({ onReady }: StepProps) {
   const [dropped, setDropped] = useState<Block[]>([]);
   const [answer, setAnswer] = useState<{ text: string; ok: boolean; why: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [task, setTask] = useState(0);
+  const [sent, setSent] = useState(0);
 
   useEffect(() => {
     api.getLab<LabState>("01").then(({ state }) => { if (state && typeof state.picks === "object") setSt({ ...EMPTY, ...state }); setLoaded(true); }, () => setLoaded(true));
@@ -173,39 +176,55 @@ export function Lab01({ onReady }: StepProps) {
           <p className="eyebrow m-0 text-panel-muted">Parte 1</p>
           <h3 id="p1" className="m-0 font-display text-xl font-bold">La ventana de contexto</h3>
           <p className="m-0 mt-1 max-w-3xl text-sm">
-            La IA solo «ve» lo que cabe en su ventana. Agrega mensajes de un día normal en la tienda: cuando se llena, lo más viejo sale. Después pregúntale un precio.
+            La IA solo «ve» lo que cabe en su ventana. Agrega mensajes de un día normal en la tienda: cuando se llena, lo más viejo sale por arriba. Después pregúntale un precio.
           </p>
         </div>
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="grid content-start gap-3">
-            <div className="flex items-center justify-between text-sm">
-              <span className="font-bold">Ventana: {used} de {CAPACITY}</span>
-              <span className="text-panel-muted">Cada bloque ocupa tokens</span>
-            </div>
-            {pinned && (
-              <div className="rounded-[14px] border-2 border-violet bg-panel px-3 py-2 text-sm">
-                <span className="font-mono text-[11px] text-violet-deep">PROYECTO · SIEMPRE INCLUIDO</span>
-                <span className="block">{INSTR.label}</span>
+          <div className="grid content-start gap-2">
+            {dropped.length > 0 && (
+              <div className="grid gap-1" aria-label="Fuera de la ventana">
+                <p className="m-0 font-mono text-[11px] uppercase text-panel-muted">Fuera de la ventana · la IA ya no lo ve</p>
+                {dropped.slice(-3).map((d) => (
+                  <div key={d.id} className="anim-leave rounded-[10px] border border-dashed border-[#cfc9bc] px-3 py-1 text-xs text-panel-muted line-through">
+                    {d.kind === "instr" ? "Instrucciones: amable y en lempiras" : d.label}
+                  </div>
+                ))}
               </div>
             )}
-            <ol className="m-0 grid min-h-40 list-none content-start gap-2 rounded-[14px] border-2 border-dashed border-[#cfc9bc] p-2" aria-label="Contenido de la ventana">
-              {blocks.length === 0 && <li className="p-2 text-sm text-panel-muted">La conversación está vacía.</li>}
-              {blocks.map((b) => (
-                <li key={b.id} className={`flex items-center justify-between gap-2 rounded-[10px] px-3 py-2 text-sm ${b.kind === "instr" ? "bg-violet text-on-violet" : "bg-panel"}`}>
-                  <span>{b.label}</span>
-                  <span className="font-mono text-[11px] opacity-80">{b.size}</span>
-                </li>
-              ))}
-            </ol>
-            {dropped.length > 0 && (
-              <p className="m-0 text-sm text-coral-ink">
-                Salieron de la ventana: {dropped.map((d) => (d.kind === "instr" ? "las instrucciones" : d.label.toLowerCase())).join("; ")}.
-              </p>
-            )}
+            <div className="relative rounded-[14px] border-2 border-panel-ink bg-panel p-1.5" style={{ height: CAPACITY * 26 + 12 }} aria-label={`Ventana: ${used} de ${CAPACITY} ocupados`}>
+              <div className="absolute inset-1.5 grid" style={{ gridTemplateRows: `repeat(${CAPACITY}, 1fr)` }} aria-hidden="true">
+                {Array.from({ length: CAPACITY }).map((_, i) => <span key={i} className="border-b border-dashed border-[#e3ddd0]" />)}
+              </div>
+              <ol className="relative m-0 grid list-none content-end gap-0 p-0" style={{ height: "100%" }}>
+                {pinned && (
+                  <li className="flex items-center justify-between gap-2 rounded-[8px] border-2 border-violet bg-panel px-3 text-xs" style={{ height: INSTR.size * 26 - 4, marginTop: 4 }}>
+                    <span><span className="font-mono text-[10px] font-bold text-violet-deep">PROYECTO · FIJO </span>Instrucciones: amable y en lempiras</span>
+                    <span className="font-mono text-[11px]">{INSTR.size}</span>
+                  </li>
+                )}
+                {blocks.map((b) => (
+                  <li key={b.id} className={`anim-enter flex items-center justify-between gap-2 rounded-[8px] px-3 text-xs ${b.kind === "instr" ? "bg-violet text-on-violet" : b.kind === "catalog" ? "bg-violet-deep text-on-violet" : "bg-panel-ink text-ink"}`} style={{ height: b.size * 26 - 4, marginTop: 4 }}>
+                    <span>{b.label}</span>
+                    <span className="font-mono text-[11px] opacity-80">{b.size}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <p className="m-0 text-sm"><strong>{used} de {CAPACITY}</strong> lugares ocupados{used >= CAPACITY ? ": está llena, lo siguiente empuja lo más viejo hacia afuera." : "."}</p>
           </div>
           <div className="grid content-start gap-3">
+            <ChatSimulado
+              title="Tu IA"
+              runKey={answer?.text}
+              messages={answer ? [{ from: "user", text: "¿Cuánto cuesta el pastel de chocolate?" }, { from: "ia", text: answer.text, tag: answer.ok ? { label: "correcto", tone: "ok" } : { label: "olvidó o inventó", tone: "bad" } }] : [{ from: "ia", text: "Agrega mensajes y luego hazme la pregunta." }]}
+            />
+            {answer && <p className={`anim-enter m-0 text-sm ${answer.ok ? "" : "text-coral-ink"}`}>{answer.why}</p>}
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={ask} className="min-h-11 rounded-full bg-violet px-4 text-sm font-bold text-on-violet">Preguntar el precio</button>
+              <button type="button" onClick={resetWindow} className="min-h-11 rounded-full border border-panel-ink px-4 text-sm">Vaciar conversación</button>
+            </div>
             <p className="m-0 text-sm font-bold">Agregar a la conversación</p>
-            <div className="grid gap-2">
+            <div className="grid gap-2 sm:grid-cols-2">
               {ADDABLE.map((a) => (
                 <button key={a.label} type="button" onClick={() => add(a)} className={chip(false)}>
                   + {a.label} <span className="font-mono text-[11px] text-panel-muted">({a.size})</span>
@@ -216,20 +235,6 @@ export function Lab01({ onReady }: StepProps) {
               <input type="checkbox" checked={pinned} onChange={togglePin} className="mt-0.5 size-5 accent-violet" />
               <span>Guardar las instrucciones en el Proyecto (se leen en cada mensaje y nunca salen de la ventana)</span>
             </label>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={ask} className="min-h-11 rounded-full bg-violet px-4 text-sm font-bold text-on-violet">Preguntar: ¿cuánto cuesta el pastel de chocolate?</button>
-              <button type="button" onClick={resetWindow} className="min-h-11 rounded-full border border-panel-ink px-4 text-sm">Vaciar conversación</button>
-            </div>
-            {answer && (
-              <div className={`grid grid-cols-[72px_1fr] items-start gap-3 rounded-[14px] p-3 ${answer.ok ? "bg-panel" : "bg-[#fde9df]"}`} aria-live="polite">
-                <img src={answer.ok ? "/characters/lupa.webp" : "/characters/estrellado.webp"} alt={answer.ok ? "Astronauta de Antimateria con una lupa" : "Astronauta de Antimateria estrellándose"} className="h-20 w-full object-contain" />
-                <div className="grid gap-1 text-sm">
-                  <p className="eyebrow m-0 text-panel-muted">La IA responde</p>
-                  <p className="m-0 font-display text-base font-bold">«{answer.text}»</p>
-                  <p className={`m-0 ${answer.ok ? "" : "text-coral-ink"}`}>{answer.why}</p>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </section>
@@ -239,38 +244,59 @@ export function Lab01({ onReady }: StepProps) {
         <div>
           <p className="eyebrow m-0 text-panel-muted">Parte 2</p>
           <h3 id="p2" className="m-0 font-display text-xl font-bold">¿Qué modo y qué función?</h3>
-          <p className="m-0 mt-1 max-w-3xl text-sm">Para cada tarea de la tienda, elige el modo y la función. El lab te dice si conviene y por qué.</p>
+          <p className="m-0 mt-1 max-w-3xl text-sm">Una tarea a la vez. Elige modo y función, envía y mira qué te responde la IA con esa elección.</p>
         </div>
-        <ol className="m-0 grid list-none gap-3 p-0">
-          {TASKS.map((t, i) => {
-            const p = st.picks[i] ?? {};
-            const complete = p.mode && p.fn;
-            const ok = taskOk(i);
-            return (
-              <li key={t.task} className={`grid gap-3 rounded-[14px] border-2 p-3 ${complete ? (ok ? "border-violet" : "border-coral-fill") : "border-[#d6cfc0]"}`}>
-                <p className="m-0 font-bold">{t.task}</p>
-                <div className="grid gap-2 md:grid-cols-[auto_1fr] md:items-start">
-                  <div className="flex flex-wrap gap-2" role="group" aria-label={`Modo para: ${t.task}`}>
-                    {(Object.keys(MODES) as Mode[]).map((m) => (
-                      <button key={m} type="button" aria-pressed={p.mode === m} onClick={() => pick(i, "mode", m)} className={chip(p.mode === m)}>{MODES[m]}</button>
-                    ))}
-                  </div>
-                  <div className="flex flex-wrap gap-2" role="group" aria-label={`Función para: ${t.task}`}>
-                    {(Object.keys(FNS) as Fn[]).map((f) => (
-                      <button key={f} type="button" aria-pressed={p.fn === f} onClick={() => pick(i, "fn", f)} className={chip(p.fn === f)}>{FNS[f]}</button>
-                    ))}
-                  </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-xs text-panel-muted">Tarea {task + 1} de {TASKS.length} · {TASKS.filter((_, i) => taskOk(i)).length} bien elegidas</span>
+          <ol className="m-0 flex list-none gap-1 p-0" aria-label="Tareas">
+            {TASKS.map((t, i) => (
+              <li key={t.task}>
+                <button type="button" onClick={() => { setTask(i); setSent(0); }} aria-current={i === task ? "step" : undefined} aria-label={`Tarea ${i + 1}${taskOk(i) ? ", bien elegida" : ""}`} className="grid size-11 place-items-center">
+                  <span className={`grid size-6 place-items-center rounded-full text-[11px] font-bold ${taskOk(i) ? "bg-violet text-on-violet" : i === task ? "border-2 border-panel-ink" : "border border-[#cfc9bc]"}`}>{taskOk(i) ? "✓" : i + 1}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+        {(() => {
+          const t = TASKS[task];
+          const p = st.picks[task] ?? {};
+          const fnOk = !!p.fn && t.fns.includes(p.fn);
+          const modeOk = !!p.mode && t.modes.includes(p.mode);
+          const reply = !fnOk ? t.badFn : !modeOk ? t.badMode : t.good;
+          return (
+            <div key={task} className="anim-enter grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+              <div className="grid content-start gap-3 rounded-[14px] bg-panel-sunk p-4">
+                <p className="m-0 font-display text-lg font-bold">{t.task}</p>
+                <p className="m-0 text-sm font-bold">Modo</p>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Modo">
+                  {(Object.keys(MODES) as Mode[]).map((m) => <button key={m} type="button" aria-pressed={p.mode === m} onClick={() => pick(task, "mode", m)} className={chip(p.mode === m)}>{MODES[m]}</button>)}
                 </div>
-                {complete && (
-                  <p className="m-0 text-sm" aria-live="polite">
-                    <strong className={ok ? "text-violet-deep" : "text-coral-ink"}>{ok ? "✓ Buena elección. " : `✗ Conviene: ${t.modes.map((m) => MODES[m]).join(" o ")} + ${t.fns.map((f) => FNS[f]).join(" o ")}. `}</strong>
+                <p className="m-0 text-sm font-bold">Función</p>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Función">
+                  {(Object.keys(FNS) as Fn[]).map((f) => <button key={f} type="button" aria-pressed={p.fn === f} onClick={() => pick(task, "fn", f)} className={chip(p.fn === f)}>{FNS[f]}</button>)}
+                </div>
+                <button type="button" disabled={!p.mode || !p.fn} onClick={() => setSent((n) => n + 1)} className="min-h-11 w-fit rounded-full bg-violet px-5 text-sm font-bold text-on-violet disabled:opacity-40">Enviar</button>
+              </div>
+              <div className="grid content-start gap-3">
+                <ChatSimulado
+                  title={p.mode && p.fn ? `${MODES[p.mode]} · ${FNS[p.fn]}` : "Tu IA"}
+                  runKey={sent}
+                  messages={sent && p.mode && p.fn ? [{ from: "user", text: t.task }, { from: "ia", text: reply, tag: fnOk && modeOk ? { label: "buena elección", tone: "ok" } : { label: !fnOk ? "función equivocada" : "modo equivocado", tone: "bad" } }] : [{ from: "ia", text: "Elige modo y función, y envía." }]}
+                />
+                {sent > 0 && p.mode && p.fn && (
+                  <p className="anim-enter m-0 text-sm">
+                    <strong className={fnOk && modeOk ? "text-violet-deep" : "text-coral-ink"}>{fnOk && modeOk ? "✓ " : `✗ Conviene: ${t.modes.map((m) => MODES[m]).join(" o ")} + ${t.fns.map((f) => FNS[f]).join(" o ")}. `}</strong>
                     {t.why}
                   </p>
                 )}
-              </li>
-            );
-          })}
-        </ol>
+                {sent > 0 && taskOk(task) && task < TASKS.length - 1 && (
+                  <button type="button" onClick={() => { setTask(task + 1); setSent(0); }} className="min-h-11 w-fit rounded-full border border-panel-ink px-4 text-sm font-bold">Siguiente tarea →</button>
+                )}
+              </div>
+            </div>
+          );
+        })()}
       </section>
 
       {/* Parte 3 */}
