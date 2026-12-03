@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { StepProps } from "../types";
-import { ChatSimulado } from "../../components/sim";
+import { ChatSimulado, useStepper } from "../../components/sim";
 import { Deliverable, Exercise, PairPicker, Quiz, ScenarioList, allRight, chip, type Pair, type QuizItem, type Scenario } from "../shared";
 import { APPS, FEATURES, SOURCES, VERIFIED_ON, type AppId, type Availability } from "./apps";
 
@@ -29,6 +29,43 @@ function withTemp(t: number) {
 }
 
 const AVAIL_LABEL: Record<Availability, string> = { gratis: "Gratis", limitado: "Gratis con límite", pago: "De pago", no: "No tiene" };
+
+const PASOS_PENSAR = ["Harina, azúcar y huevos: L 96", "Lácteos y mantequilla: L 118", "Chocolate y decoración: L 104", "Total de ingredientes: L 318"];
+
+function Carrera() {
+  const [run, setRun] = useState<number | null>(null);
+  const n = useStepper(PASOS_PENSAR.length + 1, 650, run);
+  const fastDone = run !== null && n >= 1;
+  const thinkSteps = run === null ? 0 : Math.max(0, n - 1);
+  return (
+    <div className="grid gap-3">
+      <p className="m-0 text-sm">El mismo pedido a los dos modos: <strong>«¿cuánto me cuestan los 9 ingredientes de este pastel?»</strong></p>
+      <button type="button" onClick={() => setRun((k) => (k ?? 0) + 1)} className="min-h-11 w-fit rounded-full border-2 border-panel-ink px-4 text-sm font-bold">{run === null ? "Arrancar la carrera" : "Repetir"}</button>
+      <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid content-start gap-2 rounded-[14px] border border-[#cfc9bc] bg-panel p-3">
+          <p className="m-0 font-mono text-[11px] uppercase text-panel-muted">Modo rápido</p>
+          {fastDone ? (
+            <div className="anim-enter grid gap-1 text-sm">
+              <p className="m-0 font-display text-lg font-bold">L 287</p>
+              <p className="m-0 font-bold text-coral-ink">Respondió en 1 s… y se saltó 2 ingredientes.</p>
+            </div>
+          ) : <p className="m-0 text-sm text-panel-muted">{run === null ? "Esperando" : "…"}</p>}
+        </div>
+        <div className="grid content-start gap-2 rounded-[14px] border border-[#cfc9bc] bg-panel p-3">
+          <p className="m-0 font-mono text-[11px] uppercase text-panel-muted">Pensar más (effort alto)</p>
+          <ol className="m-0 grid list-none gap-1 p-0 text-sm">
+            {PASOS_PENSAR.slice(0, thinkSteps).map((p, i) => (
+              <li key={p} className={`anim-enter ${i === PASOS_PENSAR.length - 1 ? "font-display text-lg font-bold" : "text-panel-muted"}`}>{i === PASOS_PENSAR.length - 1 ? `✓ ${p}` : `· ${p}`}</li>
+            ))}
+            {run !== null && thinkSteps < PASOS_PENSAR.length && <li className="text-panel-muted">pensando…</li>}
+          </ol>
+          {thinkSteps >= PASOS_PENSAR.length && <p className="anim-enter m-0 text-sm font-bold text-violet-deep">Tardó más y gastó más límite, pero hizo bien la cuenta.</p>}
+        </div>
+      </div>
+      <p className="m-0 text-sm">Para escribir 5 frases, el modo rápido alcanza. Para cálculos, planes o problemas con varios pasos, conviene que piense.</p>
+    </div>
+  );
+}
 
 export function Concepto01() {
   const [text, setText] = useState("Los pasteles de Valeria se piden con 48 horas de anticipación.");
@@ -127,6 +164,7 @@ export function Concepto01() {
           Cada app tiene modelos <strong>rápidos</strong>, para lo cotidiano, y modelos que <strong>piensan</strong> antes de responder (reasoning), para cálculos, planes y problemas con varios pasos.
           El <strong>nivel de esfuerzo</strong> (effort o thinking level) dice cuánto piensa: más esfuerzo es mejor en lo difícil, pero tarda más y gasta tu límite más rápido.
         </p>
+        <Carrera />
         <ul className="m-0 grid list-none gap-3 p-0 lg:grid-cols-3">
           {APPS.map((a) => (
             <li key={a.id} className="grid gap-1 rounded-[14px] border border-[#cfc9bc] p-4 text-sm">

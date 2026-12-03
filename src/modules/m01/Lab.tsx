@@ -41,11 +41,28 @@ const TASKS: { task: string; modes: Mode[]; fns: Fn[]; why: string; good: string
 export const REAL_PROMPT =
   "Tengo una repostería por encargo. Escribe 3 respuestas cortas y amables para clientes que preguntan si hacemos pasteles sin azúcar. Datos: sí los hacemos, con 72 horas de anticipación y L 50 extra. Responde en una lista numerada.";
 
+// Lo verificable se revisa solo; tono y utilidad los califica la persona.
+export function autoCheck(text: string) {
+  const items = text.split("\n").filter((l) => /^\s*\d+[.)]\s+/.test(l)).length;
+  const has72 = /72/.test(text);
+  const has50 = /L\s?\.?\s?50\b|\b50\s?(lempiras|L)\b|\b50\b/i.test(text);
+  const otherPrices = (text.match(/L\s?\.?\s?\d+/gi) ?? []).filter((m) => !/50$/.test(m.replace(/\s/g, ""))).length;
+  const inst = items >= 3 ? 3 : items > 0 ? 2 : 1;
+  const data = otherPrices ? 1 : has72 && has50 ? 3 : has72 || has50 ? 2 : 1;
+  const notes = [
+    items >= 3 ? `✓ Lista numerada con ${items} respuestas` : items ? `~ Solo ${items} ítem${items > 1 ? "s" : ""} numerado${items > 1 ? "s" : ""}` : "✗ No viene en lista numerada",
+    has72 ? "✓ Menciona las 72 horas" : "✗ No menciona las 72 horas",
+    has50 ? "✓ Menciona los L 50 extra" : "✗ No menciona los L 50 extra",
+    ...(otherPrices ? ["✗ Aparecen precios que no le diste: los inventó"] : []),
+  ];
+  return { inst, data, notes };
+}
+
 const CRITERIA = [
-  { id: "inst", label: "Siguió las instrucciones (3 respuestas, lista)" },
-  { id: "data", label: "Usó los datos correctos sin inventar" },
-  { id: "tone", label: "Tono amable y corto" },
-  { id: "use", label: "La podría usar tal cual con un cliente" },
+  { id: "inst", label: "Siguió las instrucciones (3 respuestas, lista)", auto: true },
+  { id: "data", label: "Usó los datos correctos sin inventar", auto: true },
+  { id: "tone", label: "Tono amable y corto", auto: false },
+  { id: "use", label: "La podría usar tal cual con un cliente", auto: false },
 ];
 
 interface LabState {
@@ -53,6 +70,7 @@ interface LabState {
   fixed: boolean;
   picks: Record<number, { mode?: Mode; fn?: Fn }>;
   ratings: Partial<Record<AppId, Record<string, number>>>;
+  answers?: Partial<Record<AppId, string>>;
 }
 const EMPTY: LabState = { forgot: false, fixed: false, picks: {}, ratings: {} };
 
@@ -68,6 +86,7 @@ export function Lab01({ onReady }: StepProps) {
   const [dropped, setDropped] = useState<Block[]>([]);
   const [answer, setAnswer] = useState<{ text: string; ok: boolean; why: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [appTab, setAppTab] = useState<AppId>("chatgpt");
   const [task, setTask] = useState(0);
   const [sent, setSent] = useState(0);
 
@@ -138,8 +157,13 @@ export function Lab01({ onReady }: StepProps) {
     const p = st.picks[i];
     return !!p?.mode && !!p?.fn && TASKS[i].modes.includes(p.mode) && TASKS[i].fns.includes(p.fn);
   };
-  const rated = APPS.every((a) => CRITERIA.every((c) => st.ratings[a.id]?.[c.id]));
-  const scores = APPS.map((a) => ({ app: a, total: CRITERIA.reduce((n, c) => n + (st.ratings[a.id]?.[c.id] ?? 0), 0) }));
+  const scoreOf = (id: AppId, c: string) => {
+    const txt = st.answers?.[id] ?? "";
+    if (c === "inst" || c === "data") return txt.trim() ? autoCheck(txt)[c] : 0;
+    return st.ratings[id]?.[c] ?? 0;
+  };
+  const rated = APPS.every((a) => CRITERIA.every((c) => scoreOf(a.id, c.id)));
+  const scores = APPS.map((a) => ({ app: a, total: CRITERIA.reduce((n, c) => n + scoreOf(a.id, c.id), 0) }));
   const best = rated ? scores.reduce((x, y) => (y.total > x.total ? y : x)) : null;
 
   const retos = [
@@ -291,7 +315,7 @@ export function Lab01({ onReady }: StepProps) {
         <div>
           <p className="eyebrow m-0 text-panel-muted">Parte 3</p>
           <h3 id="p3" className="m-0 font-display text-xl font-bold">El mismo pedido en las 3 apps</h3>
-          <p className="m-0 mt-1 max-w-3xl text-sm">Copia el pedido, pégalo en ChatGPT, Gemini y Claude, y califica cada respuesta. Así ves con tus ojos en qué es buena cada una.</p>
+          <p className="m-0 mt-1 max-w-3xl text-sm">Copia el pedido, pégalo en ChatGPT, Gemini y Claude, y pega aquí cada respuesta. Lo comprobable (la lista y los datos) lo reviso yo; el tono y si te sirve lo calificas tú.</p>
         </div>
         <div className="grid gap-2 rounded-[14px] bg-panel-ink p-4 text-ink">
           <p className="m-0 font-mono text-xs leading-relaxed">{REAL_PROMPT}</p>
@@ -299,24 +323,55 @@ export function Lab01({ onReady }: StepProps) {
             {copied ? "Copiado" : "Copiar el pedido"}
           </button>
         </div>
-        <div className="grid gap-3 lg:grid-cols-3">
-          {APPS.map((a) => (
-            <fieldset key={a.id} className="grid content-start gap-3 rounded-[14px] border border-[#d6cfc0] p-3">
-              <legend className="px-1 font-display font-bold">{a.name}</legend>
-              {CRITERIA.map((c) => (
-                <div key={c.id} className="grid gap-1">
-                  <p className="m-0 text-sm">{c.label}</p>
-                  <div className="flex gap-2" role="group" aria-label={`${a.name}: ${c.label}`}>
-                    {[1, 2, 3].map((v) => (
-                      <button key={v} type="button" aria-pressed={st.ratings[a.id]?.[c.id] === v} onClick={() => rate(a.id, c.id, v)} className={`min-h-11 min-w-11 rounded-full text-sm ${st.ratings[a.id]?.[c.id] === v ? "bg-violet font-bold text-on-violet" : "border border-[#b9b2a3]"}`}>
-                        {v}
-                      </button>
-                    ))}
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Apps">
+          {APPS.map((a) => {
+            const complete = CRITERIA.every((c) => scoreOf(a.id, c.id));
+            return (
+              <button key={a.id} type="button" role="tab" aria-selected={appTab === a.id} onClick={() => setAppTab(a.id)} className={`min-h-11 rounded-full px-4 text-sm ${appTab === a.id ? "bg-panel-ink font-bold text-ink" : "border border-[#b9b2a3]"}`}>
+                {complete ? "✓ " : ""}{a.name}
+              </button>
+            );
+          })}
+        </div>
+        {(() => {
+          const a = APPS.find((x) => x.id === appTab)!;
+          const txt = st.answers?.[a.id] ?? "";
+          const chk = txt.trim() ? autoCheck(txt) : null;
+          return (
+            <div key={a.id} className="anim-enter grid gap-4 lg:grid-cols-2" role="tabpanel" aria-label={a.name}>
+              <label className="grid content-start gap-2">
+                <span className="text-sm font-bold">Respuesta de {a.name}</span>
+                <textarea value={txt} onChange={(e) => save({ ...st, answers: { ...st.answers, [a.id]: e.target.value.slice(0, 3000) } })} rows={8} className="rounded-[8px] border border-[#b9b2a3] bg-panel p-3 text-sm" placeholder={`Pega aquí lo que respondió ${a.name}`} />
+              </label>
+              <div className="grid content-start gap-3">
+                <p className="eyebrow m-0 text-panel-muted">Revisión automática</p>
+                {chk ? (
+                  <ul className="m-0 grid list-none gap-1 p-0 text-sm">
+                    {chk.notes.map((n) => <li key={n} className={`anim-enter ${n.startsWith("✓") ? "text-violet-deep" : n.startsWith("~") ? "" : "text-coral-ink"}`}>{n}</li>)}
+                  </ul>
+                ) : <p className="m-0 text-sm text-panel-muted">Pega la respuesta y reviso lo que se puede comprobar: la lista y los datos.</p>}
+                <p className="eyebrow m-0 text-panel-muted">Lo que calificas tú</p>
+                {CRITERIA.filter((c) => !c.auto).map((c) => (
+                  <div key={c.id} className="grid gap-1">
+                    <p className="m-0 text-sm">{c.label}</p>
+                    <div className="flex gap-2" role="group" aria-label={`${a.name}: ${c.label}`}>
+                      {[["1", "No"], ["2", "A medias"], ["3", "Sí"]].map(([v, l]) => (
+                        <button key={v} type="button" aria-pressed={st.ratings[a.id]?.[c.id] === Number(v)} onClick={() => rate(a.id, c.id, Number(v))} className={`min-h-11 rounded-full px-4 text-sm ${st.ratings[a.id]?.[c.id] === Number(v) ? "bg-violet font-bold text-on-violet" : "border border-[#b9b2a3]"}`}>{l}</button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
-              <p className="m-0 text-xs text-panel-muted">1 = no · 2 = a medias · 3 = sí</p>
-            </fieldset>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+        <div className="grid gap-2" aria-label="Comparación">
+          {scores.map((x) => (
+            <div key={x.app.id} className="grid grid-cols-[72px_1fr_44px] items-center gap-2 text-sm">
+              <span className="font-bold">{x.app.name}</span>
+              <span className="h-3 overflow-hidden rounded-full bg-panel-sunk"><span className="block h-full rounded-full bg-violet transition-all duration-500" style={{ width: `${(x.total / 12) * 100}%` }} /></span>
+              <span className="text-right font-mono text-xs">{x.total}/12</span>
+            </div>
           ))}
         </div>
         {best && (

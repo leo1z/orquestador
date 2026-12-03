@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../../lib/api";
-import { Aviso, EncuentraElError, SoltarEn, Telefono, type Fragmento } from "../../components/sim";
+import { Aviso, ChatSimulado, EncuentraElError, SoltarEn, Telefono, type Fragmento } from "../../components/sim";
 import type { StepProps } from "../types";
 import { Deliverable, Exercise, PairPicker, Quiz, ScenarioList, allRight, chip, type Pair, type QuizItem, type Scenario } from "../shared";
 import { KIT, VERIFIED_ON } from "./kit";
@@ -133,13 +133,6 @@ export function Concepto00() {
 
 const PAIRS: Pair[] = [
   {
-    title: "Dónde llevar los pedidos",
-    a: "Valeria anota los pedidos en un chat con la IA y le pregunta cuántos tiene pendientes.",
-    b: "Los pedidos van a una hoja o base de datos, y la IA ayuda a leerlos y resumirlos.",
-    good: "b",
-    why: "Un chat no es una base de datos: se pierde entre conversaciones, no se puede filtrar y la IA puede equivocarse al contar. Cada herramienta hace su parte.",
-  },
-  {
     title: "Dónde guardar una clave de API",
     a: "Guardarla en el gestor de contraseñas y en los secrets de la plataforma donde se usa.",
     b: "Pegarla en el chat para que la IA la recuerde, o en un archivo del proyecto en GitHub.",
@@ -155,6 +148,59 @@ const PAIRS: Pair[] = [
   },
 ];
 
+const PEDIDOS = [
+  ["Ana", "Pendiente"], ["Luis", "Entregado"], ["Marta", "Pendiente"], ["Sofía", "Pendiente"], ["Carlos", "Pendiente"], ["Elena", "Entregado"],
+  ["José", "Pendiente"], ["Rita", "Pendiente"], ["Pedro", "Pendiente"], ["Lucía", "Pendiente"], ["Diego", "Pendiente"], ["Nora", "Pendiente"],
+] as const;
+
+function ChatVsHoja({ onDone }: { onDone: () => void }) {
+  const [asked, setAsked] = useState(false);
+  const [counted, setCounted] = useState(false);
+  const [trust, setTrust] = useState<"chat" | "hoja" | null>(null);
+  const pending = PEDIDOS.filter((p) => p[1] === "Pendiente").length;
+  return (
+    <section className="grid gap-3 rounded-[14px] bg-panel-sunk p-4">
+      <h3 className="m-0 font-display text-base font-bold">Dónde llevar los pedidos: compruébalo</h3>
+      <p className="m-0 text-sm">Valeria pegó sus 12 pedidos de la semana en un chat y también los tiene en una hoja. Pregúntale a la IA y cuenta en la hoja.</p>
+      <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid content-start gap-2">
+          <ChatSimulado title="Chat con la IA" runKey={asked} messages={asked ? [{ from: "user", text: "¿Cuántos pedidos pendientes tengo?" }, { from: "ia", text: "Tienes 9 pedidos pendientes." }] : [{ from: "ia", text: "Ya leí tus 12 pedidos. ¿Qué necesitas?" }]} />
+          <button type="button" disabled={asked} onClick={() => setAsked(true)} className="min-h-11 w-fit rounded-full border-2 border-panel-ink px-4 text-sm font-bold disabled:opacity-40">Preguntar a la IA</button>
+        </div>
+        <div className="grid content-start gap-2">
+          <div className="overflow-hidden rounded-[14px] border border-[#cfc9bc] bg-panel">
+            <p className="m-0 border-b border-[#d6cfc0] px-3 py-2 font-mono text-[11px] uppercase text-panel-muted">Hoja · Pedidos</p>
+            <ol className="m-0 grid list-none grid-cols-2 gap-px bg-[#e3ddd0] p-0 text-xs">
+              {PEDIDOS.map(([n, e], i) => (
+                <li key={n} className={`flex justify-between px-2 py-1 ${counted && e === "Pendiente" ? "anim-pop bg-violet-deep text-on-violet" : "bg-panel"}`} style={counted ? { animationDelay: `${i * 40}ms` } : undefined}>
+                  <span>{n}</span><span>{e}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <button type="button" disabled={counted} onClick={() => setCounted(true)} className="min-h-11 w-fit rounded-full border-2 border-panel-ink px-4 text-sm font-bold disabled:opacity-40">Filtrar pendientes en la hoja</button>
+          {counted && <p className="anim-enter m-0 text-sm font-bold">La hoja cuenta {pending} pendientes.</p>}
+        </div>
+      </div>
+      {asked && counted && (
+        <div className="anim-enter grid gap-2">
+          <p className="m-0 text-sm font-bold">¿A cuál le crees para planear la producción de mañana?</p>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="¿A cuál le crees?">
+            {(["chat", "hoja"] as const).map((k) => (
+              <button key={k} type="button" aria-pressed={trust === k} onClick={() => { setTrust(k); if (k === "hoja") onDone(); }} className={chip(trust === k)}>{k === "chat" ? "A la IA: 9" : `A la hoja: ${pending}`}</button>
+            ))}
+          </div>
+          {trust && (
+            <p className={`anim-enter m-0 text-sm font-bold ${trust === "hoja" ? "text-violet-deep" : "text-coral-ink"}`}>
+              {trust === "hoja" ? "✓ " : "✗ "}La IA contó mal y lo dijo con total seguridad. Una hoja o base de datos guarda y cuenta; la IA ayuda a leer y resumir. Cada herramienta hace su parte.
+            </p>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
 const SETUP_VALERIA: Fragmento[] = [
   { text: "Valeria creó sus cuentas de Claude, GitHub y Cloudflare " },
   { text: "con la misma contraseña, «valeria2026», ", why: "Una contraseña repetida abre todas tus cuentas si se filtra una. Cada cuenta lleva la suya, guardada en el gestor." },
@@ -169,10 +215,12 @@ const SETUP_VALERIA: Fragmento[] = [
 export function Ejemplos00({ onReady }: StepProps) {
   const [picks, setPicks] = useState<Record<number, string>>({});
   const [found, setFound] = useState<number[]>([]);
-  const done = PAIRS.every((_, i) => picks[i] !== undefined) && found.length === SETUP_VALERIA.filter((f) => f.why).length;
+  const [simOk, setSimOk] = useState(false);
+  const done = simOk && PAIRS.every((_, i) => picks[i] !== undefined) && found.length === SETUP_VALERIA.filter((f) => f.why).length;
   useEffect(() => onReady?.(done), [done]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="grid gap-5">
+      <ChatVsHoja onDone={() => setSimOk(true)} />
       <section className="grid gap-3 rounded-[14px] bg-panel-sunk p-4">
         <h3 className="m-0 font-display text-base font-bold">Encuentra los errores en el setup de Valeria</h3>
         <p className="m-0 text-sm">Toca las partes de la historia que ponen en riesgo sus cuentas o su dinero. Hay 4.</p>

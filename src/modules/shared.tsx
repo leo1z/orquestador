@@ -1,6 +1,7 @@
 // Piezas que comparten todos los módulos: pares bien/mal hecho, ejercicios, check y entregable.
 import { useState } from "react";
 import { api } from "../lib/api";
+import { MarkdownPreview } from "../components/markdown";
 
 export const chip = (on: boolean) =>
   `min-h-11 rounded-[14px] border px-3 py-2 text-left text-sm ${on ? "border-violet bg-violet font-bold text-on-violet" : "border-[#cfc9bc] hover:border-panel-ink"}`;
@@ -179,18 +180,22 @@ export function Quiz({ items, pass, onResult }: { items: QuizItem[]; pass: numbe
   );
 }
 
-// Vista previa del entregable en Markdown con guardar, descargar y copiar.
+// Entregable: se ve como documento (o como Markdown) y se guarda, descarga o copia.
 export function Deliverable({ moduleId, filename, md, onSaved }: { moduleId: string; filename: string; md: string; onSaved: () => void }) {
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useState<{ text: string; ok: boolean } | null>(null);
+  const [view, setView] = useState<"doc" | "md">("doc");
+  const [savedMd, setSavedMd] = useState<string | null>(null);
+  const dirty = savedMd !== null && savedMd !== md;
 
   async function save() {
     setStatus(null);
     try {
       await api.saveDeliverable(moduleId, md);
+      setSavedMd(md);
       onSaved();
-      setStatus("Guardado en tu expediente.");
+      setStatus({ text: "Guardado en tu expediente.", ok: true });
     } catch (e) {
-      setStatus(e instanceof Error ? e.message : "No se pudo guardar.");
+      setStatus({ text: e instanceof Error ? e.message : "No se pudo guardar.", ok: false });
     }
   }
 
@@ -202,15 +207,30 @@ export function Deliverable({ moduleId, filename, md, onSaved }: { moduleId: str
   }
 
   return (
-    <div className="grid content-start gap-3">
-      <p className="eyebrow m-0 text-panel-muted">Tu entregable en Markdown</p>
-      <pre className="max-h-[480px] overflow-auto whitespace-pre-wrap rounded-[14px] bg-panel-ink p-4 font-mono text-xs leading-relaxed text-ink">{md}</pre>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={save} className="min-h-11 rounded-full bg-violet px-4 text-sm font-bold text-on-violet">Guardar en el expediente</button>
-        <button type="button" onClick={download} className="min-h-11 rounded-full border border-panel-ink px-4 text-sm">Descargar .md</button>
-        <button type="button" onClick={() => navigator.clipboard.writeText(md).then(() => setStatus("Copiado."), () => setStatus("No se pudo copiar."))} className="min-h-11 rounded-full border border-panel-ink px-4 text-sm">Copiar</button>
+    <div className="grid content-start gap-3 lg:sticky lg:top-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="eyebrow m-0 text-panel-muted">Tu entregable</p>
+        <div className="flex gap-1" role="group" aria-label="Vista del entregable">
+          {(["doc", "md"] as const).map((v) => (
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`min-h-11 rounded-full px-3 text-xs ${view === v ? "bg-panel-ink font-bold text-ink" : "border border-[#b9b2a3]"}`}>
+              {v === "doc" ? "Documento" : "Markdown"}
+            </button>
+          ))}
+        </div>
       </div>
-      {status && <p className="m-0 text-sm font-bold" aria-live="polite">{status}</p>}
+      <div className={`relative max-h-[520px] overflow-auto rounded-[14px] border-2 ${savedMd !== null && !dirty ? "border-violet" : "border-[#d6cfc0]"} ${view === "doc" ? "bg-panel p-5" : "bg-panel-ink p-4"}`}>
+        {savedMd !== null && !dirty && (
+          <span className="anim-pop absolute right-3 top-3 rounded-full bg-violet px-2 py-0.5 font-mono text-[10px] font-bold text-on-violet">EN TU EXPEDIENTE</span>
+        )}
+        {view === "doc" ? <MarkdownPreview md={md} /> : <pre className="m-0 whitespace-pre-wrap font-mono text-xs leading-relaxed text-ink">{md}</pre>}
+      </div>
+      {dirty && <p className="m-0 text-sm text-coral-ink">Cambiaste algo después de guardar: vuelve a guardar.</p>}
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={save} className="min-h-11 rounded-full bg-violet px-4 text-sm font-bold text-on-violet">{savedMd !== null && !dirty ? "Guardado ✓" : "Guardar en el expediente"}</button>
+        <button type="button" onClick={download} className="min-h-11 rounded-full border border-panel-ink px-4 text-sm">Descargar .md</button>
+        <button type="button" onClick={() => navigator.clipboard.writeText(md).then(() => setStatus({ text: "Copiado.", ok: true }), () => setStatus({ text: "No se pudo copiar.", ok: false }))} className="min-h-11 rounded-full border border-panel-ink px-4 text-sm">Copiar</button>
+      </div>
+      {status && <p className={`m-0 text-sm font-bold ${status.ok ? "text-violet-deep" : "text-coral-ink"}`} aria-live="polite">{status.text}</p>}
     </div>
   );
 }
