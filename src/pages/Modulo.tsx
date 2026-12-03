@@ -3,6 +3,7 @@ import { MODULES, MODULE_STEPS, PHASES } from "../../shared/content";
 import { api, type Me } from "../lib/api";
 import { Guide, Link, btnPrimary, btnSecondary } from "../components/ui";
 import { MODULE_CONTENT } from "../modules";
+import { ProgresoModulo } from "../components/sim";
 import { useReview } from "../lib/review";
 import type { ModuleStep } from "../modules/types";
 
@@ -48,20 +49,7 @@ export function Modulo({ me, id, onChange }: { me: Me; id: string; onChange: () 
         <h1 className="mt-2 font-display text-4xl font-bold tracking-tight md:text-5xl">{mod.title}</h1>
       </div>
 
-      <ol aria-label="Pasos del módulo" className="flex flex-wrap gap-2 text-sm">
-        {MODULE_STEPS.map((label, i) => (
-          <li key={label}>
-            <button
-              type="button"
-              onClick={() => { setStep(i); setReady(false); }}
-              aria-current={i === step ? "step" : undefined}
-              className={`min-h-11 rounded-full px-4 ${i === step ? "bg-violet font-bold text-on-violet" : "border border-line text-ink-muted"}`}
-            >
-              {i < saved ? "✓ " : ""}{label}
-            </button>
-          </li>
-        ))}
-      </ol>
+      <ProgresoModulo steps={MODULE_STEPS} current={step} done={saved} onGo={(i) => { setStep(i); setReady(false); }} />
 
       {content ? (
         <CustomStep

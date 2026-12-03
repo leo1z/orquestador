@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../../lib/api";
 import type { StepProps } from "../types";
-import { Choices, Deliverable, Exercise, PairPicker, Quiz, chip, type Pair, type QuizItem } from "../shared";
+import { Deliverable, Exercise, PairPicker, Quiz, ScenarioList, chip, type Pair, type QuizItem } from "../shared";
 import { CHECKS, INITIAL_FLOW, MAIN_ACTIONS, NO_ACTIONS, PAYMENT_ACTIONS, type Flow } from "./flow";
 
 /* ───────── 1. Concepto ───────── */
@@ -256,14 +256,7 @@ export function Refuerzo06({ onReady }: StepProps) {
           Flujo: <span className="font-display">«Cuando el dueño marca un pedido como pagado, cambiar el estado a Confirmado y avisar al cliente.»</span>{" "}
           Aplica las seis preguntas y elige qué debería pasar.
         </p>
-        <ol className="m-0 grid list-none gap-3 p-0">
-          {HUNT.map((h, i) => (
-            <li key={h.q} className="grid gap-2 rounded-[14px] bg-panel p-3">
-              <p className="m-0 text-sm"><strong className="font-mono text-xs text-violet-deep">{h.q}</strong><span className="block">{h.situation}</span></p>
-              <Choices options={h.options} picked={hunt[i] ?? null} onPick={(j) => setHunt({ ...hunt, [i]: j })} />
-            </li>
-          ))}
-        </ol>
+        <ScenarioList items={HUNT.map((h) => ({ q: `${h.q} ${h.situation}`, options: h.options }))} picks={hunt} setPicks={setHunt} />
       </Exercise>
 
       <Exercise n={3} title="Check" ok={quizOk}>

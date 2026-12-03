@@ -60,6 +60,18 @@ body {
   text-transform: uppercase;
 }
 
+/* Animaciones de las simulaciones: solo transform y opacity. */
+@keyframes enter-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes enter-pop { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes leave-up { from { opacity: 1; transform: none; } to { opacity: 0.35; transform: translateY(-6px); } }
+@keyframes nudge { 0%, 100% { transform: none; } 30% { transform: translateX(-4px); } 60% { transform: translateX(4px); } }
+@keyframes blink { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+.anim-enter { animation: enter-up 260ms ease-out both; }
+.anim-pop { animation: enter-pop 220ms ease-out both; }
+.anim-leave { animation: leave-up 300ms ease-in both; }
+.anim-nudge { animation: nudge 300ms ease-in-out; }
+.typing-dot { animation: blink 900ms infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

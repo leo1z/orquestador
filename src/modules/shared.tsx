@@ -39,15 +39,54 @@ export function Choices({ options, picked, onPick }: { options: ChoiceOption[]; 
 export interface Scenario { q: string; options: ChoiceOption[] }
 
 export function ScenarioList({ items, picks, setPicks }: { items: Scenario[]; picks: Record<number, number>; setPicks: (p: Record<number, number>) => void }) {
+  // Una situación a la vez, con avance visible. Se puede volver a cualquiera con los puntos.
+  const firstOpen = items.findIndex((s, i) => !(picks[i] !== undefined && s.options[picks[i]].right));
+  const [cur, setCur] = useState(firstOpen === -1 ? 0 : firstOpen);
+  const s = items[cur];
+  const pick = picks[cur];
+  const right = pick !== undefined && s.options[pick].right;
+  const solved = items.filter((x, i) => picks[i] !== undefined && x.options[picks[i]].right).length;
   return (
-    <ol className="m-0 grid list-none gap-3 p-0">
-      {items.map((s, i) => (
-        <li key={s.q} className="grid gap-2 rounded-[14px] bg-panel p-3">
-          <p className="m-0 text-sm font-bold">{s.q}</p>
-          <Choices options={s.options} picked={picks[i] ?? null} onPick={(j) => setPicks({ ...picks, [i]: j })} />
-        </li>
-      ))}
-    </ol>
+    <div className="grid gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="m-0 font-mono text-xs text-panel-muted">Situación {cur + 1} de {items.length} · {solved} resueltas</p>
+        <ol className="m-0 flex list-none gap-1 p-0" aria-label="Situaciones">
+          {items.map((x, i) => {
+            const ok = picks[i] !== undefined && x.options[picks[i]].right;
+            const bad = picks[i] !== undefined && !ok;
+            return (
+              <li key={x.q}>
+                <button
+                  type="button"
+                  onClick={() => setCur(i)}
+                  aria-current={i === cur ? "step" : undefined}
+                  aria-label={`Situación ${i + 1}${ok ? ", resuelta" : bad ? ", por corregir" : ""}`}
+                  className="grid size-11 place-items-center"
+                >
+                  <span className={`grid size-6 place-items-center rounded-full text-[11px] font-bold ${ok ? "bg-violet text-on-violet" : bad ? "bg-[#fde9df] text-coral-ink" : i === cur ? "border-2 border-panel-ink" : "border border-[#cfc9bc]"}`}>
+                    {ok ? "✓" : bad ? "!" : i + 1}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      <div key={cur} className="anim-enter grid gap-3 rounded-[14px] bg-panel p-4">
+        <p className="m-0 font-display text-base font-bold">{s.q}</p>
+        <Choices options={s.options} picked={pick ?? null} onPick={(j) => setPicks({ ...picks, [cur]: j })} />
+        {right && cur < items.length - 1 && (
+          <button type="button" onClick={() => setCur(cur + 1)} className="min-h-11 w-fit rounded-full border border-panel-ink px-4 text-sm font-bold">
+            Siguiente situación →
+          </button>
+        )}
+        {right && cur === items.length - 1 && solved < items.length && (
+          <button type="button" onClick={() => setCur(items.findIndex((x, i) => !(picks[i] !== undefined && x.options[picks[i]].right)))} className="min-h-11 w-fit rounded-full border border-panel-ink px-4 text-sm font-bold">
+            Ir a la que falta
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -126,7 +165,7 @@ export function Quiz({ items, pass, onResult }: { items: QuizItem[]; pass: numbe
           type="button"
           disabled={Object.keys(answers).length < items.length}
           onClick={() => { setChecked(true); onResult(score >= pass); }}
-          className="min-h-11 rounded-full bg-violet px-4 text-sm font-bold text-on-violet disabled:opacity-40"
+          className="min-h-11 rounded-full border-2 border-panel-ink px-4 text-sm font-bold disabled:opacity-40"
         >
           Revisar respuestas
         </button>

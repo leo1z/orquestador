@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../lib/api";
+import { Aviso, Telefono, useStepper } from "../../components/sim";
 import type { StepProps } from "../types";
 import {
   CHALLENGES, CHECKS, INITIAL_FLOW, MAIN_ACTIONS, NO_ACTIONS, PAYMENT_ACTIONS, SCENARIOS,
@@ -20,7 +21,15 @@ export function Lab06({ onReady }: StepProps) {
   const [results, setResults] = useState<Result[] | null>(null);
   const [stale, setStale] = useState(false);
   const [running, setRunning] = useState(false);
-  const [scenario, setScenario] = useState<string | null>(null);
+  const [scenario, setScenarioRaw] = useState<string | null>(null);
+  const [animKey, setAnimKey] = useState(0);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const setScenario = (id: string | null) => {
+    setScenarioRaw(id);
+    setAnimKey((k) => k + 1);
+    // En celular el resultado queda debajo de la lista: se lleva a la vista para ver el recorrido.
+    if (id && window.innerWidth < 1024) window.setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
   const [piece, setPiece] = useState<Piece | null>(null);
   const [prop, setProp] = useState<string | null>(null);
   const [value, setValue] = useState<string | null>(null);
@@ -184,7 +193,16 @@ export function Lab06({ onReady }: StepProps) {
     setValue(null);
   }
 
-  const onPath = (id: string) => !!selected?.path.includes(id);
+  const path = selected?.path ?? [];
+  const step = useStepper(path.length, 450, selected ? animKey : null);
+  const visited = path.slice(0, step);
+  const here = step > 0 ? path[step - 1] : null;
+  const arrived = !!selected && step >= path.length;
+  const sc = SCENARIOS.find((x) => x.id === scenario);
+  const onPath = (id: string) => visited.includes(id);
+  const ficha = (id: string) => (here === id && sc && !(arrived && selected?.noAt === id) ? <Ficha>{sc.ficha}</Ficha> : null);
+  const NODE_NAMES: Record<string, string> = { trigger: "Confirma", action: "Acción", "payment-trigger": "24 h sin pago", payment: "Acción" };
+  const nodeName = (id: string) => NODE_NAMES[id] ?? CHECKS[flow.conditions.find((c) => c.id === id)?.check ?? "internet"]?.question ?? id;
   const failed = results && !stale ? results.some((r) => !r.pass) : false;
   const allDone = results && !stale && results.every((r) => r.pass);
 
@@ -204,12 +222,15 @@ export function Lab06({ onReady }: StepProps) {
         <section aria-label="Flujo" className="grid content-start gap-3 rounded-[22px] bg-panel-sunk p-5">
           <FlowNode label="TRIGGER" active={onPath("trigger")} onClick={() => setScenario(null)}>
             El cliente confirma su pedido
+            {ficha("trigger")}
           </FlowNode>
           {flow.conditions.map((c, i) => {
-            const isNo = selected?.noAt === c.id;
+            const isNo = arrived && selected?.noAt === c.id;
             const silent = c.onNo === "nada";
             return (
-              <div key={c.id} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-center">
+              <div key={c.id} className="grid gap-2">
+              <Connector on={onPath(c.id)} />
+              <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-center">
                 <FlowNode
                   label={`IF · condición ${i + 1}`}
                   active={onPath(c.id)}
@@ -218,15 +239,18 @@ export function Lab06({ onReady }: StepProps) {
                   onClick={() => choosePiece(c.id)}
                 >
                   {CHECKS[c.check].question}
+                  {ficha(c.id)}
                 </FlowNode>
                 <div
                   className={`rounded-[14px] border-2 border-dashed px-3 py-2 text-sm ${
                     isNo ? "border-coral-fill bg-[#fde9df]" : silent ? "border-coral-fill" : "border-[#cfc9bc]"
                   }`}
                 >
-                  <span className="font-mono text-[11px] text-panel-muted">ELSE · SI NO → </span>
+                  <span className="font-mono text-[11px] text-panel-muted">ELSE · NO → </span>
                   {silent ? <span className="font-bold text-coral-ink">nada (falta definir)</span> : NO_ACTIONS[c.onNo].label}
+                  {arrived && isNo && sc && <Ficha stop={silent}>{sc.ficha}</Ficha>}
                 </div>
+              </div>
               </div>
             );
           })}
@@ -237,16 +261,21 @@ export function Lab06({ onReady }: StepProps) {
           >
             + Agregar condición
           </button>
+          <Connector on={onPath("action")} />
           <FlowNode label="ACTION" active={onPath("action")} picked={piece === "action"} onClick={() => choosePiece("action")}>
             {MAIN_ACTIONS[flow.action]}
+            {ficha("action")}
           </FlowNode>
 
           <div className="mt-3 border-t border-[#d6cfc0] pt-4" />
           <FlowNode label="TRIGGER" active={onPath("payment-trigger")}>
             Un pedido cumple 24 horas sin pago
+            {ficha("payment-trigger")}
           </FlowNode>
+          <Connector on={onPath("payment")} />
           <FlowNode label="ACTION" active={onPath("payment")} picked={piece === "payment"} onClick={() => choosePiece("payment")}>
             {flow.payment === "nada" ? <span className="font-bold text-coral-ink">Nada (falta definir)</span> : PAYMENT_ACTIONS[flow.payment]}
+            {ficha("payment")}
           </FlowNode>
 
           <details className="mt-2">
@@ -320,7 +349,7 @@ export function Lab06({ onReady }: StepProps) {
       <section aria-labelledby="pruebas" className="grid gap-4 rounded-[22px] bg-panel-sunk p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 id="pruebas" className="m-0 font-display text-lg font-bold">Pruebas con datos</h3>
-          <button type="button" onClick={run} disabled={running} className={`${btn} bg-violet font-bold text-on-violet disabled:opacity-60`}>
+          <button type="button" onClick={run} disabled={running} className={`${btn} bg-panel-ink font-bold text-ink disabled:opacity-60`}>
             {running ? "Ejecutando…" : results ? "Volver a ejecutar" : "Ejecutar las 6 pruebas"}
           </button>
         </div>
@@ -349,19 +378,55 @@ export function Lab06({ onReady }: StepProps) {
               );
             })}
           </ol>
-          <div className="grid content-start gap-3">
-            {selected ? (
-              <div className="grid grid-cols-[96px_1fr] items-start gap-4 rounded-[14px] bg-panel p-4">
-                <img
-                  src={selected.pass ? "/characters/lupa.webp" : "/characters/estrellado.webp"}
-                  alt={selected.pass ? "Astronauta de Antimateria con una lupa" : "Astronauta de Antimateria estrellándose"}
-                  className="h-28 w-full object-contain"
-                />
-                <div className="grid gap-2 text-sm">
-                  <p className="eyebrow m-0 text-panel-muted">Lo que ve el cliente</p>
-                  <p className="m-0 font-display text-base font-bold">{selected.sees}</p>
-                  <p className={`m-0 ${selected.pass ? "" : "text-coral-ink"}`}>{selected.why}</p>
-                  <p className="m-0 text-xs text-panel-muted">El recorrido está marcado en el flujo.</p>
+          <div ref={resultRef} className="grid scroll-mt-4 content-start gap-3">
+            {selected && sc ? (
+              <div className="grid gap-4 rounded-[14px] bg-panel p-4 sm:grid-cols-[minmax(0,1fr)_200px]">
+                <div className="grid content-start gap-2 text-sm">
+                  <p className="eyebrow m-0 text-panel-muted">Prueba: {sc.title}</p>
+                  <ol className="m-0 flex list-none flex-wrap items-center gap-1 p-0" aria-label="Recorrido de la prueba">
+                    {visited.map((id, i) => (
+                      <li key={id} className="anim-pop flex items-center gap-1">
+                        {i > 0 && <span aria-hidden="true" className="text-panel-muted">→</span>}
+                        <span className={`rounded-full px-2 py-0.5 text-xs ${arrived && selected.noAt === id ? "bg-[#fde9df] text-coral-ink" : "bg-violet-deep text-on-violet"}`}>
+                          {nodeName(id)}{arrived && selected.noAt === id ? " · NO" : ""}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                  {arrived ? (
+                    <div className="anim-enter grid gap-2">
+                      <p className={`m-0 font-display text-base font-bold ${selected.pass ? "text-violet-deep" : "text-coral-ink"}`}>{selected.pass ? "✓ Pasa" : "✗ Falla"}</p>
+                      <p className={`m-0 ${selected.pass ? "" : "text-coral-ink"}`}>{selected.why}</p>
+                      {!selected.pass && (
+                        <div className="grid grid-cols-[56px_1fr] items-center gap-2">
+                          <img src="/characters/estrellado.webp" alt="Astronauta de Antimateria estrellándose" width={56} height={56} className="h-14 w-14 object-contain" />
+                          <p className="m-0 text-xs text-panel-muted">Cambia una pieza en el constructor y vuelve a ejecutar.</p>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="m-0 text-panel-muted">El pedido va recorriendo el flujo…</p>
+                  )}
+                </div>
+                <div>
+                  {sc.kind === "order" ? (
+                    <Telefono label="Lo que ve el cliente">
+                      <p className="m-0 text-xs text-panel-muted">Tu pedido</p>
+                      <p className="m-0 text-sm font-bold">{sc.ficha.split(" · ")[0]}: pastel de 20 porciones</p>
+                      {!arrived ? (
+                        <p className="m-0 text-xs text-panel-muted">Confirmando…</p>
+                      ) : selected.pass ? (
+                        <Aviso from="Pedido recibido">{selected.sees}</Aviso>
+                      ) : (
+                        <Aviso from="Mensaje" tone="bad">{selected.sees}</Aviso>
+                      )}
+                      {arrived && selected.pass && flow.action === "guardar-avisar" && <Aviso from="Telegram · al dueño">Nuevo pedido de {sc.ficha.split(" · ")[0]}</Aviso>}
+                    </Telefono>
+                  ) : (
+                    <Telefono label="Lo que ve el dueño" app="Telegram">
+                      {arrived && flow.payment === "recordar" ? <Aviso from="Bot de la tienda">El pedido de Luis lleva 24 h sin pago. Ya le escribimos para recordarle.</Aviso> : arrived ? <Aviso from="Sin avisos" tone="bad">{selected.sees}</Aviso> : <p className="m-0 text-xs text-panel-muted">Esperando…</p>}
+                    </Telefono>
+                  )}
                 </div>
               </div>
             ) : (
@@ -370,7 +435,7 @@ export function Lab06({ onReady }: StepProps) {
                 <p className="m-0 font-display text-base">Cada IF necesita su ELSE. ¿Qué pasa si el cliente toca «Confirmar» dos veces? Ejecuta las pruebas y míralo.</p>
               </div>
             )}
-            {allDone && <p className="m-0 rounded-[14px] bg-violet p-3 text-sm font-bold text-on-violet">Las 6 pruebas pasan. Tu flujo responde en todos los casos.</p>}
+            {allDone && <p className="m-0 rounded-[14px] border-2 border-violet p-3 text-sm font-bold text-violet-deep">Las 6 pruebas pasan. Tu flujo responde en todos los casos.</p>}
             {failed && <p className="m-0 text-sm text-panel-muted">{passedCount} de {SCENARIOS.length} pruebas pasan.</p>}
           </div>
         </div>
@@ -421,6 +486,22 @@ export function Lab06({ onReady }: StepProps) {
         </section>
       </div>
     </div>
+  );
+}
+
+function Connector({ on }: { on: boolean }) {
+  return (
+    <div className="flex justify-center" aria-hidden="true">
+      <span className={`block h-4 w-0.5 ${on ? "bg-violet" : "bg-[#cfc9bc]"}`} />
+    </div>
+  );
+}
+
+function Ficha({ children, stop }: { children: React.ReactNode; stop?: boolean }) {
+  return (
+    <span className={`anim-pop mt-1 inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[11px] font-bold ${stop ? "border-coral-fill bg-[#fde9df] text-coral-ink" : "border-panel-ink bg-panel text-panel-ink"}`}>
+      {stop ? "■" : "●"} {children}{stop ? " · se detuvo" : ""}
+    </span>
   );
 }
 

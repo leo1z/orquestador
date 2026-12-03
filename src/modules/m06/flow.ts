@@ -58,17 +58,18 @@ export interface Scenario {
   kind: "order" | "payment";
   facts: Record<Fact, boolean>;
   expected: string;
+  ficha: string; // etiqueta corta de la ficha que viaja por el flujo
 }
 
 const ok = { online: true, stock: true, fecha: true, first: true };
 
 export const SCENARIOS: Scenario[] = [
-  { id: "s1", title: "Ana pide un pastel de chocolate para el sábado", kind: "order", facts: ok, expected: "Su pedido queda guardado" },
-  { id: "s2", title: "Ana toca «Confirmar» dos veces", kind: "order", facts: { ...ok, first: false }, expected: "No se duplica y entiende qué pasó" },
-  { id: "s3", title: "Luis pide el último pastel de fresa, que otra persona acaba de comprar", kind: "order", facts: { ...ok, stock: false }, expected: "No se acepta y sabe por qué" },
-  { id: "s4", title: "Marta pide un pastel para mañana", kind: "order", facts: { ...ok, fecha: false }, expected: "No se acepta y sabe qué fecha elegir" },
-  { id: "s5", title: "Ana confirma en un lugar sin señal", kind: "order", facts: { ...ok, online: false }, expected: "Su pedido no se pierde" },
-  { id: "s6", title: "El pedido de Luis cumple 24 horas sin pago", kind: "payment", facts: ok, expected: "El dueño y el cliente se enteran" },
+  { id: "s1", ficha: "Ana · chocolate · sábado", title: "Ana pide un pastel de chocolate para el sábado", kind: "order", facts: ok, expected: "Su pedido queda guardado" },
+  { id: "s2", ficha: "Ana · 2.º clic", title: "Ana toca «Confirmar» dos veces", kind: "order", facts: { ...ok, first: false }, expected: "No se duplica y entiende qué pasó" },
+  { id: "s3", ficha: "Luis · fresa · el último", title: "Luis pide el último pastel de fresa, que otra persona acaba de comprar", kind: "order", facts: { ...ok, stock: false }, expected: "No se acepta y sabe por qué" },
+  { id: "s4", ficha: "Marta · para mañana", title: "Marta pide un pastel para mañana", kind: "order", facts: { ...ok, fecha: false }, expected: "No se acepta y sabe qué fecha elegir" },
+  { id: "s5", ficha: "Ana · sin señal", title: "Ana confirma en un lugar sin señal", kind: "order", facts: { ...ok, online: false }, expected: "Su pedido no se pierde" },
+  { id: "s6", ficha: "Pedido de Luis · 24 h", title: "El pedido de Luis cumple 24 horas sin pago", kind: "payment", facts: ok, expected: "El dueño y el cliente se enteran" },
 ];
 
 export interface Result {
