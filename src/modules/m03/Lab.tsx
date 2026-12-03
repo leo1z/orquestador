@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../lib/api";
 import type { StepProps } from "../types";
+import { RetosLab } from "../../components/sim";
 import { LEVELS, PLAN_LABEL } from "./capabilities";
 
 type Outcome = "ok" | "medio" | "no";
@@ -61,7 +62,7 @@ export const TRIALS: Trial[] = [
   },
 ];
 
-export interface Lab03State { results: Record<string, { outcome?: Outcome; app: string }>; note: string }
+export interface Lab03State { results: Record<string, { outcome?: Outcome; app: string; evidence?: string }>; note: string }
 export const EMPTY03: Lab03State = { results: {}, note: "" };
 
 const OUTCOME: Record<Outcome, string> = { ok: "Funcionó", medio: "A medias", no: "No me salió" };
@@ -83,7 +84,7 @@ export function Lab03({ onReady }: StepProps) {
     timer.current = window.setTimeout(() => api.saveLab("03", next).catch(() => undefined), 500);
   }
 
-  function record(id: string, patch: Partial<{ outcome: Outcome; app: string }>) {
+  function record(id: string, patch: Partial<{ outcome: Outcome; app: string; evidence: string }>) {
     const prev = st.results[id] ?? { app: "" };
     save({ ...st, results: { ...st.results, [id]: { ...prev, ...patch } } });
   }
@@ -108,20 +109,33 @@ export function Lab03({ onReady }: StepProps) {
         Seis pruebas cortas en tus cuentas gratis. Cada una tarda unos 5 minutos: copia el pedido, sigue los pasos y cuenta cómo te fue. No tienen que salir perfectas: la idea es ver de qué es capaz cada herramienta.
       </p>
 
-      <section aria-label="Retos" className="grid gap-2 rounded-[14px] bg-panel-sunk p-4">
-        <div className="flex items-center justify-between">
-          <h3 className="m-0 font-display text-base font-bold">Retos</h3>
-          <span className="eyebrow text-panel-muted">{retos.filter((r) => r.ok).length} / {retos.length}</span>
-        </div>
-        <ul className="m-0 grid list-none gap-1 p-0 text-sm">
-          {retos.map((r) => (
-            <li key={r.text} className="flex items-start gap-2">
-              <span aria-hidden="true" className={`grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-bold ${r.ok ? "bg-violet text-on-violet" : "border border-[#cfc9bc]"}`}>{r.ok ? "✓" : ""}</span>
-              <span>{r.text}<span className="sr-only">{r.ok ? " (cumplido)" : " (pendiente)"}</span></span>
-            </li>
-          ))}
-        </ul>
-        <p className="m-0 text-sm text-panel-muted">{done.length} de {TRIALS.length} pruebas · apps usadas: {appsUsed.size ? [...appsUsed].join(", ") : "ninguna todavía"}</p>
+      <RetosLab retos={retos} onReset={() => save(EMPTY03)} />
+
+      <section aria-label="Tu álbum de pruebas" className="grid gap-2">
+        <p className="m-0 font-display text-base font-bold">Tu álbum · {done.length} de {TRIALS.length} · apps: {appsUsed.size ? [...appsUsed].join(", ") : "ninguna todavía"}</p>
+        <ol className="m-0 grid list-none grid-cols-2 gap-2 p-0 md:grid-cols-3">
+          {TRIALS.map((t) => {
+            const r = st.results[t.id];
+            const ev = r?.evidence?.trim();
+            let host: string | null = null;
+            if (ev && /^https?:\/\//.test(ev)) { try { host = new URL(ev).hostname; } catch { host = null; } }
+            return (
+              <li key={t.id}>
+                <button type="button" onClick={() => setOpen(t.id)} className={`grid min-h-24 w-full content-start gap-1 rounded-[14px] p-3 text-left text-xs ${r?.outcome ? "anim-pop border-2 border-violet bg-panel" : "border-2 border-dashed border-[#cfc9bc]"}`}>
+                  <strong className="font-display text-sm">{t.name}</strong>
+                  {r?.outcome ? (
+                    <>
+                      <span className={r.outcome === "ok" ? "font-bold text-violet-deep" : "font-bold text-coral-ink"}>{OUTCOME[r.outcome]} · {r.app}</span>
+                      {ev && <span className="line-clamp-2 text-panel-muted">{host ? `Enlace: ${host}` : `«${ev}»`}</span>}
+                    </>
+                  ) : (
+                    <span className="text-panel-muted">Pendiente</span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
       </section>
 
       <ol className="m-0 grid list-none gap-3 p-0">
@@ -130,13 +144,13 @@ export function Lab03({ onReady }: StepProps) {
           const isOpen = open === t.id;
           return (
             <li key={t.id} className={`rounded-[14px] border ${isOpen ? "border-violet bg-panel" : "border-[#d6cfc0]"}`}>
-              <button type="button" onClick={() => setOpen(isOpen ? "" : t.id)} aria-expanded={isOpen} className="grid min-h-14 w-full grid-cols-[32px_1fr_auto] items-center gap-3 px-4 py-3 text-left">
+              <button type="button" onClick={() => setOpen(isOpen ? "" : t.id)} aria-expanded={isOpen} className="grid min-h-14 w-full grid-cols-[32px_1fr] items-center gap-3 px-4 py-3 text-left sm:grid-cols-[32px_1fr_auto]">
                 <span aria-hidden="true" className={`grid size-8 place-items-center rounded-full font-mono text-xs ${r?.outcome ? "bg-violet text-on-violet" : "border border-[#cfc9bc]"}`}>{r?.outcome ? "✓" : i + 1}</span>
                 <span>
                   <span className="block font-display font-bold">{t.name}</span>
                   <span className="block text-xs text-panel-muted">{t.goal}</span>
                 </span>
-                <span className="text-xs font-bold text-panel-muted">{r?.outcome ? OUTCOME[r.outcome] : t.app}</span>
+                <span className="hidden text-xs font-bold text-panel-muted sm:inline">{r?.outcome ? OUTCOME[r.outcome] : t.app}</span>
               </button>
               {isOpen && (
                 <div className="grid gap-4 border-t border-[#d6cfc0] px-4 py-4 text-sm">
@@ -161,6 +175,11 @@ export function Lab03({ onReady }: StepProps) {
                       ))}
                     </div>
                   </div>
+                  <label className="grid gap-1">
+                    <span className="font-bold">Evidencia para tu álbum <span className="font-normal text-panel-muted">(opcional)</span></span>
+                    <span className="text-xs text-panel-muted">El enlace para compartir lo que creaste, o una frase de lo que salió. Nada de datos de clientes.</span>
+                    <input value={r?.evidence ?? ""} onChange={(e) => record(t.id, { evidence: e.target.value.slice(0, 200) })} placeholder="https://… o «La calculadora funcionó en el celular»" className="min-h-11 rounded-[8px] border border-[#b9b2a3] bg-panel px-3 text-sm" />
+                  </label>
                   {r?.outcome && r.outcome !== "ok" && (
                     <div className="grid grid-cols-[64px_1fr] items-start gap-3 rounded-[14px] bg-[#fde9df] p-3" aria-live="polite">
                       <img src="/characters/estrellado.webp" alt="Astronauta de Antimateria estrellándose" className="h-16 w-full object-contain" />

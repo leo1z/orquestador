@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../../lib/api";
 import type { StepProps } from "../types";
+import { SoltarEn } from "../../components/sim";
 import { Deliverable, Exercise, PairPicker, Quiz, ScenarioList, chip, type Pair, type QuizItem } from "../shared";
 import { CHECKS, INITIAL_FLOW, MAIN_ACTIONS, NO_ACTIONS, PAYMENT_ACTIONS, type Flow } from "./flow";
 
@@ -215,11 +216,11 @@ const QUIZ: QuizItem[] = [
 ];
 
 export function Refuerzo06({ onReady }: StepProps) {
-  const [cls, setCls] = useState<Record<number, Kind>>({});
+  const [cls, setCls] = useState<Record<string, string>>({});
   const [hunt, setHunt] = useState<Record<number, number>>({});
   const [quizOk, setQuizOk] = useState(false);
 
-  const clsOk = CLASSIFY.every((c, i) => cls[i] === c.kind);
+  const clsOk = CLASSIFY.every((c, i) => cls[String(i)] === c.kind);
   const huntOk = HUNT.every((h, i) => hunt[i] !== undefined && h.options[hunt[i]].right);
   const all = clsOk && huntOk && quizOk;
   useEffect(() => onReady?.(all), [all]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -231,24 +232,14 @@ export function Refuerzo06({ onReady }: StepProps) {
       </p>
 
       <Exercise n={1} title="¿Trigger, condición o acción?" ok={clsOk}>
-        <ul className="m-0 grid list-none gap-3 p-0">
-          {CLASSIFY.map((c, i) => {
-            const pick = cls[i];
-            return (
-              <li key={c.text} className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-center">
-                <span>
-                  {c.text}
-                  {pick && <span className={`ml-2 text-xs font-bold ${pick === c.kind ? "text-violet-deep" : "text-coral-ink"}`}>{pick === c.kind ? "✓ Correcto" : "✗ Revisa"}</span>}
-                </span>
-                <div className="flex flex-wrap gap-2" role="group" aria-label={`Tipo de: ${c.text}`}>
-                  {(Object.keys(KIND_LABEL) as Kind[]).map((k) => (
-                    <button key={k} type="button" aria-pressed={pick === k} onClick={() => setCls({ ...cls, [i]: k })} className={chip(pick === k)}>{KIND_LABEL[k]}</button>
-                  ))}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <p className="m-0 text-sm">Arrastra cada pieza a su lugar, o tócala y luego toca el lugar.</p>
+        <SoltarEn
+          label="Clasificar piezas"
+          items={CLASSIFY.map((c, i) => ({ id: String(i), text: c.text, zone: c.kind, why: c.kind === "trigger" ? "Es lo que arranca el flujo." : c.kind === "condition" ? "Es una pregunta de sí o no." : "Es algo que el sistema hace." }))}
+          zones={(Object.keys(KIND_LABEL) as Kind[]).map((k) => ({ id: k, label: KIND_LABEL[k] }))}
+          placed={cls}
+          onPlace={(id, z) => setCls({ ...cls, [id]: z })}
+        />
       </Exercise>
 
       <Exercise n={2} title="Cazador de edge cases" ok={huntOk}>

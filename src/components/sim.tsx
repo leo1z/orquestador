@@ -138,3 +138,137 @@ export function ProgresoModulo({ steps, current, done, onGo }: { steps: readonly
     </nav>
   );
 }
+
+/* ───────── Soltar en (clasificar arrastrando o tocando) ───────── */
+
+// Cada ficha se lleva a una zona arrastrándola (mouse) o tocándola y luego tocando la zona (celular y teclado).
+export interface SoltarItem { id: string; text: string; zone: string; why?: string }
+
+export function SoltarEn({ items, zones, placed, onPlace, label }: {
+  items: SoltarItem[];
+  zones: { id: string; label: string }[];
+  placed: Record<string, string>;
+  onPlace: (itemId: string, zoneId: string) => void;
+  label: string;
+}) {
+  const [sel, setSel] = useState<string | null>(null);
+  const [last, setLast] = useState<{ id: string; ok: boolean } | null>(null);
+  const pending = items.filter((i) => placed[i.id] !== i.zone);
+  function drop(itemId: string, zoneId: string) {
+    onPlace(itemId, zoneId);
+    const it = items.find((i) => i.id === itemId)!;
+    setLast({ id: itemId, ok: it.zone === zoneId });
+    setSel(null);
+  }
+  const lastItem = last ? items.find((i) => i.id === last.id) : null;
+  return (
+    <div className="grid gap-3" aria-label={label}>
+      <div className="flex min-h-11 flex-wrap gap-2" role="group" aria-label="Fichas por ubicar">
+        {pending.length === 0 && <p className="m-0 text-sm font-bold text-violet-deep">✓ Todas en su lugar.</p>}
+        {pending.map((i) => (
+          <button
+            key={i.id}
+            type="button"
+            draggable
+            onDragStart={(e) => { e.dataTransfer.setData("text/plain", i.id); setSel(i.id); }}
+            onClick={() => setSel(sel === i.id ? null : i.id)}
+            aria-pressed={sel === i.id}
+            className={`min-h-11 cursor-grab rounded-[12px] border-2 px-3 py-2 text-left text-sm ${sel === i.id ? "border-violet bg-violet font-bold text-on-violet" : placed[i.id] ? "anim-nudge border-coral-fill bg-[#fde9df]" : "border-panel-ink bg-panel"}`}
+          >
+            {i.text}
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${zones.length > 3 ? 140 : 180}px, 1fr))` }}>
+        {zones.map((z) => (
+          <div
+            key={z.id}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData("text/plain"); if (id) drop(id, z.id); }}
+            className={`grid content-start gap-1.5 rounded-[14px] border-2 border-dashed p-2 ${sel ? "border-violet" : "border-[#cfc9bc]"}`}
+          >
+            <button type="button" disabled={!sel} onClick={() => sel && drop(sel, z.id)} className="min-h-11 rounded-[10px] px-2 text-left font-display text-sm font-bold disabled:cursor-default">
+              {z.label}{sel ? <span className="ml-1 font-mono text-[11px] font-normal text-violet-deep">· soltar aquí</span> : null}
+            </button>
+            {items.filter((i) => placed[i.id] === z.id && i.zone === z.id).map((i) => (
+              <span key={i.id} className="anim-pop rounded-[10px] bg-violet-deep px-2 py-1.5 text-xs text-on-violet">✓ {i.text}</span>
+            ))}
+          </div>
+        ))}
+      </div>
+      {last && lastItem && (
+        <p className={`anim-enter m-0 text-sm font-bold ${last.ok ? "text-violet-deep" : "text-coral-ink"}`} aria-live="polite">
+          {last.ok ? "✓ " : "✗ No va ahí. "}{lastItem.why ?? (last.ok ? "Bien ubicada." : "Vuelve a intentarlo.")}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/* ───────── Encuentra el error ───────── */
+
+// Un texto partido en fragmentos; los que tienen `why` son errores que hay que encontrar tocándolos.
+export interface Fragmento { text: string; why?: string }
+
+export function EncuentraElError({ parts, found, onFind, label }: { parts: Fragmento[]; found: number[]; onFind: (i: number) => void; label: string }) {
+  const [miss, setMiss] = useState<number | null>(null);
+  const total = parts.filter((p) => p.why).length;
+  const lastFound = found.length ? parts[found[found.length - 1]] : null;
+  const hit = (i: number) => { const p = parts[i]; if (p.why) { if (!found.includes(i)) onFind(i); setMiss(null); } else setMiss(i); };
+  return (
+    <div className="grid gap-3">
+      <p className="m-0 font-mono text-xs text-panel-muted">{label} · {found.length} de {total} encontrados</p>
+      <p className="m-0 rounded-[14px] bg-panel p-4 text-base leading-loose">
+        {parts.map((p, i) => {
+          const isFound = found.includes(i);
+          return (
+            <span
+              key={i}
+              role="button"
+              tabIndex={0}
+              onClick={() => hit(i)}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hit(i); } }}
+              aria-pressed={isFound}
+              className={`cursor-pointer rounded-[6px] px-0.5 [box-decoration-break:clone] focus-visible:outline-2 focus-visible:outline-violet ${isFound ? "bg-[#fde9df] text-coral-ink line-through decoration-2" : miss === i ? "bg-panel-sunk" : "hover:bg-panel-sunk"}`}
+            >
+              {p.text}
+            </span>
+          );
+        })}
+      </p>
+      <p className="m-0 min-h-6 text-sm" aria-live="polite">
+        {miss !== null && <span className="text-panel-muted">Esa parte está bien. Busca otra.</span>}
+        {miss === null && lastFound && <span className="anim-enter font-bold text-violet-deep">✓ {lastFound.why}</span>}
+      </p>
+      {found.length === total && <p className="anim-enter m-0 rounded-[14px] border-2 border-violet p-3 text-sm font-bold">Encontraste los {total}.</p>}
+    </div>
+  );
+}
+
+/* ───────── Panel de retos del lab con reinicio ───────── */
+
+export function RetosLab({ retos, onReset }: { retos: { text: string; ok: boolean }[]; onReset?: () => void }) {
+  const [confirm, setConfirm] = useState(false);
+  const n = retos.filter((r) => r.ok).length;
+  return (
+    <section aria-label="Retos" className="grid gap-2 rounded-[14px] bg-panel-sunk p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="m-0 font-display text-base font-bold">Retos <span className="font-mono text-xs font-normal text-panel-muted">{n} / {retos.length}</span></h3>
+        {onReset && (
+          <button type="button" onClick={() => { if (confirm) { onReset(); setConfirm(false); } else setConfirm(true); }} onBlur={() => setConfirm(false)} className={`min-h-11 rounded-full px-4 text-sm ${confirm ? "border-2 border-coral-fill font-bold text-coral-ink" : "border border-[#b9b2a3]"}`}>
+            {confirm ? "¿Seguro? Toca otra vez" : "Reiniciar lab"}
+          </button>
+        )}
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-[#d6cfc0]" aria-hidden="true"><div className="h-full rounded-full bg-violet transition-all" style={{ width: `${(n / retos.length) * 100}%` }} /></div>
+      <ul className="m-0 grid list-none gap-1 p-0 text-sm sm:grid-cols-2">
+        {retos.map((r) => (
+          <li key={r.text} className="flex items-start gap-2">
+            <span aria-hidden="true" className={`grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-bold ${r.ok ? "anim-pop bg-violet text-on-violet" : "border border-[#cfc9bc]"}`}>{r.ok ? "✓" : ""}</span>
+            <span>{r.text}<span className="sr-only">{r.ok ? " (cumplido)" : " (pendiente)"}</span></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

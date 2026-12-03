@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../../lib/api";
 import type { StepProps } from "../types";
+import { EncuentraElError, type Fragmento } from "../../components/sim";
 import { Deliverable, Exercise, PairPicker, Quiz, ScenarioList, allRight, type Pair, type QuizItem, type Scenario } from "../shared";
 import { MarkdownPreview, checkJson } from "./format";
 import { EMPTY02, JSON_FIELDS, type Lab02State } from "./Lab";
@@ -132,12 +133,26 @@ const PAIRS: Pair[] = [
   },
 ];
 
+const BAD_PROMPT: Fragmento[] = [
+  { text: "Hazme algo bonito ", why: "«Algo bonito» no es una tarea: ¿un post, una descripción, un anuncio? Usa un verbo claro y di qué entregar." },
+  { text: "para vender pasteles de mi repostería " },
+  { text: "con unos precios, ", why: "Sin los precios reales, la IA los inventa. Dale los datos que no puede cambiar." },
+  { text: "para Instagram, " },
+  { text: "como tú quieras.", why: "Sin formato ni largo, cada respuesta sale distinta. Di cómo lo quieres: cuántas líneas, en lista, con o sin hashtags." },
+];
+
 export function Ejemplos02({ onReady }: StepProps) {
   const [picks, setPicks] = useState<Record<number, string>>({});
-  const done = PAIRS.every((_, i) => picks[i] !== undefined);
+  const [found, setFound] = useState<number[]>([]);
+  const done = PAIRS.every((_, i) => picks[i] !== undefined) && found.length === 3;
   useEffect(() => onReady?.(done), [done]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="grid gap-5">
+      <section className="grid gap-3 rounded-[14px] bg-panel-sunk p-4">
+        <h3 className="m-0 font-display text-base font-bold">Encuentra lo que falla en este pedido</h3>
+        <p className="m-0 text-sm">Toca las 3 partes que harían que la IA responda mal.</p>
+        <EncuentraElError label="Pedido de Valeria" parts={BAD_PROMPT} found={found} onFind={(i) => setFound([...found, i])} />
+      </section>
       <p className="m-0 max-w-3xl">En cada par, elige cuál está bien hecho antes de ver por qué.</p>
       <PairPicker pairs={PAIRS} picks={picks} setPicks={setPicks} />
     </div>

@@ -77,15 +77,37 @@ export function Lab00({ onReady }: StepProps) {
         cada paso cuando lo hayas hecho en su página. Tu avance se guarda.
       </p>
 
-      <div className="grid gap-2">
-        <div className="flex items-center justify-between text-sm">
-          <span className="font-bold">{readyCount} de {KIT.length} herramientas listas</span>
-          <span className="text-panel-muted">Planes verificados el {VERIFIED_ON}</span>
+      <section aria-label="Tu bóveda" className="grid gap-3 rounded-[22px] bg-panel-ink p-4 text-ink">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span className="font-display font-bold">Tu bóveda · {readyCount} de {KIT.length} llaves</span>
+          <span className="text-ink-muted">Planes verificados el {VERIFIED_ON}</span>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-panel-sunk" role="progressbar" aria-valuemin={0} aria-valuemax={KIT.length} aria-valuenow={readyCount} aria-label="Herramientas listas">
-          <div className="h-full rounded-full bg-violet transition-all" style={{ width: `${(readyCount / KIT.length) * 100}%` }} />
-        </div>
-      </div>
+        <ol className="m-0 grid list-none grid-cols-4 gap-2 p-0 sm:grid-cols-7">
+          {KIT.map((t) => {
+            const ready = toolReady(t, state);
+            const secured = t.steps.filter((st) => st.security === "2fa").every((st) => state.done[st.id]) && t.steps.some((st) => st.security === "2fa");
+            return (
+              <li key={t.id}>
+                <button type="button" onClick={() => setOpen(t.id)} className={`grid min-h-24 w-full content-start justify-items-center gap-1 rounded-[14px] border-2 p-2 text-center text-[11px] ${ready ? "border-violet-text" : "border-dashed border-line-strong"}`} aria-label={`${t.name}: ${ready ? "lista" : "pendiente"}${secured ? ", con verificación en dos pasos" : ""}`}>
+                  <svg viewBox="0 0 40 40" className={`size-9 ${ready ? "anim-pop" : ""}`} aria-hidden="true">
+                    {ready ? (
+                      <g fill="none" stroke="#a9a4f7" strokeWidth="3" strokeLinecap="round">
+                        <circle cx="13" cy="20" r="7" />
+                        <path d="M20 20h15M30 20v6M35 20v4" />
+                      </g>
+                    ) : (
+                      <rect x="6" y="6" width="28" height="28" rx="8" fill="none" stroke="#4a4858" strokeWidth="2" strokeDasharray="4 4" />
+                    )}
+                  </svg>
+                  <span className={ready ? "text-ink" : "text-ink-muted"}>{t.name.replace("Gestor de contraseñas", "Gestor").replace("Cuenta de Google", "Google")}</span>
+                  {secured && <span className="anim-pop rounded-full bg-violet px-1.5 font-mono text-[9px] font-bold text-on-violet">2 PASOS</span>}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <p className={`m-0 text-sm ${state.noCard ? "text-violet-text" : "text-ink-muted"}`}>{state.noCard ? "✓ Sin tarjeta en ninguna cuenta." : "Al final confirma que no agregaste tarjeta en ninguna cuenta."}</p>
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <ol className="m-0 grid list-none content-start gap-3 p-0">

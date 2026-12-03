@@ -492,7 +492,10 @@ export function Lab06({ onReady }: StepProps) {
 function Connector({ on }: { on: boolean }) {
   return (
     <div className="flex justify-center" aria-hidden="true">
-      <span className={`block h-4 w-0.5 ${on ? "bg-violet" : "bg-[#cfc9bc]"}`} />
+      <svg width="16" height="22" viewBox="0 0 16 22">
+        <line x1="8" y1="0" x2="8" y2="15" stroke={on ? "#5b55e0" : "#cfc9bc"} strokeWidth="2" />
+        <path d="M3 13 L8 20 L13 13" fill="none" stroke={on ? "#5b55e0" : "#cfc9bc"} strokeWidth="2" strokeLinejoin="round" />
+      </svg>
     </div>
   );
 }

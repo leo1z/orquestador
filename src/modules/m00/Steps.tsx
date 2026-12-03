@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../../lib/api";
-import { Aviso, Telefono } from "../../components/sim";
+import { Aviso, EncuentraElError, SoltarEn, Telefono, type Fragmento } from "../../components/sim";
 import type { StepProps } from "../types";
 import { Deliverable, Exercise, PairPicker, Quiz, ScenarioList, allRight, chip, type Pair, type QuizItem, type Scenario } from "../shared";
 import { KIT, VERIFIED_ON } from "./kit";
@@ -155,12 +155,29 @@ const PAIRS: Pair[] = [
   },
 ];
 
+const SETUP_VALERIA: Fragmento[] = [
+  { text: "Valeria creó sus cuentas de Claude, GitHub y Cloudflare " },
+  { text: "con la misma contraseña, «valeria2026», ", why: "Una contraseña repetida abre todas tus cuentas si se filtra una. Cada cuenta lleva la suya, guardada en el gestor." },
+  { text: "y las anotó en su gestor. " },
+  { text: "No activó la verificación en dos pasos ", why: "Sin verificación en dos pasos, basta con la contraseña para entrar. Va en Google, GitHub y Cloudflare." },
+  { text: "porque le daba pereza. Para no perder la clave de Gemini, " },
+  { text: "la pegó en un chat con la IA, ", why: "Lo que pegas en un chat puede quedar guardado y verse. Las claves van en el gestor y en los secrets de la plataforma." },
+  { text: "y para que todo funcionara mejor " },
+  { text: "agregó su tarjeta en Google AI Studio.", why: "Vincular facturación apaga el nivel gratis de Gemini: desde ahí cada uso se cobra." },
+];
+
 export function Ejemplos00({ onReady }: StepProps) {
   const [picks, setPicks] = useState<Record<number, string>>({});
-  const done = PAIRS.every((_, i) => picks[i] !== undefined);
+  const [found, setFound] = useState<number[]>([]);
+  const done = PAIRS.every((_, i) => picks[i] !== undefined) && found.length === SETUP_VALERIA.filter((f) => f.why).length;
   useEffect(() => onReady?.(done), [done]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="grid gap-5">
+      <section className="grid gap-3 rounded-[14px] bg-panel-sunk p-4">
+        <h3 className="m-0 font-display text-base font-bold">Encuentra los errores en el setup de Valeria</h3>
+        <p className="m-0 text-sm">Toca las partes de la historia que ponen en riesgo sus cuentas o su dinero. Hay 4.</p>
+        <EncuentraElError label="Setup de Valeria" parts={SETUP_VALERIA} found={found} onFind={(i) => setFound([...found, i])} />
+      </section>
       <p className="m-0 max-w-3xl">En cada par, elige cuál está bien hecho antes de ver por qué.</p>
       <PairPicker pairs={PAIRS} picks={picks} setPicks={setPicks} />
     </div>
@@ -171,13 +188,21 @@ export function Ejemplos00({ onReady }: StepProps) {
 
 const opt = (text: string, right: boolean, why: string) => ({ text, right, why });
 
-const WHICH: Scenario[] = [
-  { q: "La app debe avisar al dueño por Telegram cada vez que entra un pedido.", options: [opt("Claude", false, "Claude puede ayudarte a diseñar el aviso, pero no lo envía solo cada vez."), opt("Make con un bot de Telegram", true, "Automatización: conecta el pedido nuevo con el mensaje."), opt("GitHub", false, "GitHub guarda código; no envía avisos.")] },
-  { q: "Necesitas guardar cada versión del código y poder volver a la de ayer.", options: [opt("GitHub", true, "Código y versiones: cada cambio queda en el historial."), opt("Google Drive", false, "Guarda archivos, pero no el historial de cambios del código."), opt("Cloudflare", false, "Cloudflare publica; el historial vive en GitHub.")] },
-  { q: "El catálogo necesita una dirección web para ponerla en Instagram.", options: [opt("Canva", false, "Canva hace piezas gráficas, no publica apps."), opt("Cloudflare", true, "Deploy: publica la app con su dirección."), opt("ChatGPT", false, "ChatGPT no publica tu app en internet.")] },
-  { q: "Hay que guardar productos, precios, pedidos y stock.", options: [opt("Una base de datos (D1) o una hoja de cálculo", true, "Datos: información ordenada que se puede consultar y filtrar."), opt("Un chat con la IA", false, "Un chat se pierde y no se puede consultar como una tabla."), opt("Figma", false, "Figma es para diseñar pantallas.")] },
-  { q: "Quieres investigar precios de la competencia con fuentes.", options: [opt("Deep Research en Gemini o ChatGPT", true, "Investigación profunda: busca, lee varias fuentes y te las cita."), opt("Make", false, "Make conecta apps; no investiga."), opt("GitHub", false, "GitHub no busca información.")] },
-  { q: "Antes de construir, quieres dibujar la pantalla del carrito.", options: [opt("Figma o Excalidraw", true, "Diseño: se dibuja antes de construir para equivocarse barato."), opt("Cloudflare", false, "Cloudflare publica lo que ya está construido."), opt("Bot de Telegram", false, "El bot envía mensajes; no dibuja pantallas.")] },
+const DISPATCH_ZONES = [
+  { id: "auto", label: "Make + Telegram" },
+  { id: "github", label: "GitHub" },
+  { id: "cf", label: "Cloudflare" },
+  { id: "data", label: "Base de datos u hoja" },
+  { id: "research", label: "Deep Research" },
+  { id: "design", label: "Figma o Excalidraw" },
+];
+const DISPATCH = [
+  { id: "d1", text: "Avisar al dueño por Telegram de cada pedido", zone: "auto", why: "Automatización: conecta el pedido nuevo con el mensaje." },
+  { id: "d2", text: "Volver a la versión de ayer del código", zone: "github", why: "Código y versiones: cada cambio queda en el historial." },
+  { id: "d3", text: "Que el catálogo tenga dirección web", zone: "cf", why: "Deploy: publica la app con su dirección." },
+  { id: "d4", text: "Guardar productos, precios y stock", zone: "data", why: "Datos: información ordenada que se puede consultar." },
+  { id: "d5", text: "Investigar precios de la competencia con fuentes", zone: "research", why: "Lee muchas fuentes y te las cita." },
+  { id: "d6", text: "Dibujar la pantalla del carrito antes de construirla", zone: "design", why: "Se dibuja antes de construir para equivocarse barato." },
 ];
 
 const PAY: Scenario[] = [
@@ -195,16 +220,18 @@ const QUIZ: QuizItem[] = [
 ];
 
 export function Refuerzo00({ onReady }: StepProps) {
-  const [which, setWhich] = useState<Record<number, number>>({});
+  const [which, setWhich] = useState<Record<string, string>>({});
   const [pay, setPay] = useState<Record<number, number>>({});
   const [quizOk, setQuizOk] = useState(false);
-  const all = allRight(WHICH, which) && allRight(PAY, pay) && quizOk;
+  const dispatchOk = DISPATCH.every((d) => which[d.id] === d.zone);
+  const all = dispatchOk && allRight(PAY, pay) && quizOk;
   useEffect(() => onReady?.(all), [all]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="grid gap-5">
       <p className="m-0 text-sm text-panel-muted">Situaciones de la tienda. El último ejercicio es el check: con 3 de 4 correctas cierras el Refuerzo.</p>
-      <Exercise n={1} title="¿Qué herramienta usarías?" ok={allRight(WHICH, which)}>
-        <ScenarioList items={WHICH} picks={which} setPicks={setWhich} />
+      <Exercise n={1} title="Despacho: ¿qué herramienta lo resuelve?" ok={dispatchOk}>
+        <p className="m-0 text-sm">Llegan 6 encargos a la tienda. Arrastra cada uno a la herramienta que lo resuelve, o tócalo y luego toca la herramienta.</p>
+        <SoltarEn label="Despacho de encargos" items={DISPATCH} zones={DISPATCH_ZONES} placed={which} onPlace={(id, z) => setWhich({ ...which, [id]: z })} />
       </Exercise>
       <Exercise n={2} title="¿Gratis o hay que pagar?" ok={allRight(PAY, pay)}>
         <ScenarioList items={PAY} picks={pay} setPicks={setPay} />

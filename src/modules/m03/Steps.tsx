@@ -262,7 +262,7 @@ export function Aplicar03({ me, onReady }: StepProps) {
     "## Lo que probé",
     ...TRIALS.map((t) => {
       const r = lab.results[t.id];
-      return `- ${t.name}: ${r?.outcome ? `${outcomes[r.outcome]} (${r.app})` : "sin probar"}`;
+      return `- ${t.name}: ${r?.outcome ? `${outcomes[r.outcome]} (${r.app})` : "sin probar"}${r?.evidence?.trim() ? ` · ${r.evidence.trim()}` : ""}`;
     }),
     "",
     "## Lo que me sorprendió o me costó",

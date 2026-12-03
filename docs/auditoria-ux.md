@@ -127,3 +127,9 @@ Todos en `src/components/sim/`, sin dependencias nuevas (SVG + CSS), con `prefer
 - **Regla de personajes:** al sumar mockups y diagramas, sigue habiendo un solo personaje por pantalla; si el resultado del lab ya muestra `estrellado`, la columna del `Guide` no debe mostrar otro.
 - **Privacidad en evidencias del 03 y 00:** las miniaturas o capturas que pegue la persona se quedan en su navegador; al servidor solo va el enlace público o el texto que ella decida. No pedir correos, contraseñas ni datos de clientes.
 - **Sin slop visual:** nada de degradados, glows ni confeti al completar; la recompensa es funcional (la tienda de Valeria gana una pieza, el pedido llega al final del flujo, el entregable entra al expediente).
+
+## Estado de implementación (3 dic 2026)
+
+Hecho: `ChatSimulado`, `Telefono`/`Aviso`, `ProgresoModulo`, `useStepper`/`useReducedMotion`, `SoltarEn` (arrastrar o tocar), `EncuentraElError`, `RetosLab` con reinicio; Refuerzo una situación a la vez; una acción violeta por vista. 00: «Arma la tienda de Valeria», errores del setup de Valeria, bóveda de llaves, despacho de encargos. 01: tokens legibles, «Generar 10», búsqueda con y sin Web search, ventana de contexto animada, selector de una tarea a la vez con chat. 02: errores de un pedido, respuesta del armador en chat, teléfono que lee el JSON. 03: escalera con la misma tarea en 5 niveles, álbum de evidencias. 06: ficha que viaja nodo por nodo con conectores SVG, recorrido y teléfono junto al resultado, clasificar arrastrando.
+
+Pendiente: `Secuencia` (ordenar pasos) para los módulos que vienen y la parte en Make del 06.

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../../lib/api";
 import type { StepProps } from "../types";
 import { chip } from "../shared";
-import { Aviso, ChatSimulado, Telefono } from "../../components/sim";
+import { Aviso, ChatSimulado, Telefono, RetosLab } from "../../components/sim";
 import { MarkdownPreview, checkJson, findTables, type FieldType } from "./format";
 
 /* ───────── Parte 1: armador por piezas ───────── */
@@ -147,20 +147,7 @@ export function Lab02({ onReady }: StepProps) {
 
   return (
     <div className="grid gap-8">
-      <section aria-label="Retos" className="grid gap-2 rounded-[14px] bg-panel-sunk p-4">
-        <div className="flex items-center justify-between">
-          <h3 className="m-0 font-display text-base font-bold">Retos</h3>
-          <span className="eyebrow text-panel-muted">{retos.filter((r) => r.ok).length} / {retos.length}</span>
-        </div>
-        <ul className="m-0 grid list-none gap-1 p-0 text-sm sm:grid-cols-2">
-          {retos.map((r) => (
-            <li key={r.text} className="flex items-start gap-2">
-              <span aria-hidden="true" className={`grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-bold ${r.ok ? "bg-violet text-on-violet" : "border border-[#cfc9bc]"}`}>{r.ok ? "✓" : ""}</span>
-              <span>{r.text}<span className="sr-only">{r.ok ? " (cumplido)" : " (pendiente)"}</span></span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <RetosLab retos={retos} onReset={() => save(EMPTY02)} />
 
       <section aria-labelledby="q1" className="grid gap-4">
         <div>
