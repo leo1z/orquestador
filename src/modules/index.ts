@@ -1,4 +1,6 @@
 import type { ModuleDef } from "./types";
+import { Lab00 } from "./m00/Lab";
+import { Aplicar00, Concepto00, Ejemplos00, Refuerzo00 } from "./m00/Steps";
 import { Lab06 } from "./m06/Lab";
 import { Aplicar06, Concepto06, Ejemplos06, Refuerzo06 } from "./m06/Steps";
 
@@ -7,6 +9,13 @@ const lupa = { character: "lupa" as const, alt: "Astronauta de Antimateria con u
 // Módulos con contenido propio, con los 5 pasos: Concepto, Ejemplos, Lab, Refuerzo, Aplicar al caso.
 // Los demás usan la estructura genérica.
 export const MODULE_CONTENT: Partial<Record<string, ModuleDef>> = {
+  "00": [
+    { Component: Concepto00, guide: { character: "senala", alt: "Astronauta de Antimateria señalando", text: "Antes de crear cuentas, entiende qué hace cada familia de herramientas." } },
+    { Component: Ejemplos00, guide: { ...lupa, text: "Elige antes de leer la explicación: así se nota qué ya sabías." }, notReady: "Te faltan pares por elegir. Puedes seguir y volver después." },
+    { Component: Lab00, notReady: "Te faltan retos del setup. Puedes seguir y volver cuando termines de crear las cuentas." },
+    { Component: Refuerzo00, guide: { ...lupa, text: "Situaciones de la tienda: elige la herramienta como lo harías de verdad." }, notReady: "Te falta resolver ejercicios o aprobar el check (3 de 4)." },
+    { Component: Aplicar00, guide: { character: "pensativo", alt: "Astronauta de Antimateria pensando", text: "Tu kit puede cambiar con el tiempo. Lo importante es saber por qué elegiste cada herramienta." }, notReady: "Elige una herramienta para cada necesidad y guarda tu kit en el expediente." },
+  ],
   "06": [
     { Component: Concepto06, guide: { ...lupa, text: "Cada IF necesita su ELSE. Vas a ver por qué en el Lab." } },
     { Component: Ejemplos06, guide: { ...lupa, text: "Elige antes de leer la explicación: así se nota qué ya sabías." }, notReady: "Te faltan pares por elegir. Puedes seguir y volver después." },

@@ -131,7 +131,7 @@ export const PHASES: Phase[] = [
 
 // Currículo aprobado en el doc «Orquestador IA 101 · Currículo propuesto» (dic 2026).
 export const MODULES: Module[] = [
-  { id: "00", phase: "F0", title: "El orquestador y el kit gratis", lab: "Setup paso a paso y comparador gratis vs pago", deliverable: "Cuentas creadas y kit de herramientas", status: "pendiente" },
+  { id: "00", phase: "F0", title: "El orquestador y el kit gratis", lab: "Setup paso a paso y comparador gratis vs pago", deliverable: "Cuentas creadas y kit de herramientas", status: "listo" },
   { id: "01", phase: "F0", title: "Cómo funciona una IA", lab: "Ventana de contexto y selector de app, modelo, esfuerzo y función", deliverable: "Mi guía de uso de IA", status: "pendiente" },
   { id: "02", phase: "F0", title: "Pedirle bien a una IA", lab: "Armador de pedidos con respuesta en Markdown y JSON validada", deliverable: "Plantilla de pedido y un JSON validado", status: "pendiente" },
   { id: "03", phase: "F0", title: "Lo que puedes construir con IA", lab: "Recorrido por artifacts, canvas, tareas programadas, skills y más, con pruebas cortas", deliverable: "Mis primeras pruebas y la elección de mi caso", status: "pendiente" },

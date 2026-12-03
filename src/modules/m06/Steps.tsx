@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../../lib/api";
 import type { StepProps } from "../types";
+import { Choices, Deliverable, Exercise, PairPicker, Quiz, chip, type Pair, type QuizItem } from "../shared";
 import { CHECKS, INITIAL_FLOW, MAIN_ACTIONS, NO_ACTIONS, PAYMENT_ACTIONS, type Flow } from "./flow";
-
-const chip = (on: boolean) =>
-  `min-h-11 rounded-[14px] border px-3 py-2 text-left text-sm ${on ? "border-violet bg-violet font-bold text-on-violet" : "border-[#cfc9bc] hover:border-panel-ink"}`;
 
 /* ───────── 1. Concepto ───────── */
 
@@ -63,7 +61,7 @@ export function Concepto06() {
 
 /* ───────── 2. Ejemplos ───────── */
 
-const PAIRS = [
+const PAIRS: Pair[] = [
   {
     title: "Una regla",
     a: "Cuando alguien pide, guardar el pedido.",
@@ -104,44 +102,7 @@ export function Ejemplos06({ onReady }: StepProps) {
   return (
     <div className="grid gap-5">
       <p className="m-0 max-w-3xl">En cada par, elige cuál está bien hecho antes de ver por qué.</p>
-      {PAIRS.map((p, i) => {
-        const pick = picks[i];
-        return (
-          <section key={p.title} className="grid gap-3 rounded-[14px] bg-panel-sunk p-4">
-            <h3 className="m-0 font-display text-base font-bold">{p.title}</h3>
-            <div className="grid gap-3 md:grid-cols-2" role="group" aria-label={`¿Cuál está bien hecho? ${p.title}`}>
-              {(["a", "b"] as const).map((k) => {
-                const isGood = p.good === k;
-                const revealed = pick !== undefined;
-                return (
-                  <button
-                    key={k}
-                    type="button"
-                    aria-pressed={pick === k}
-                    onClick={() => setPicks({ ...picks, [i]: k })}
-                    className={`grid min-h-24 content-start gap-2 rounded-[14px] border-2 p-4 text-left text-sm ${
-                      revealed ? (isGood ? "border-violet bg-panel" : "border-coral-fill bg-panel") : "border-[#cfc9bc] bg-panel hover:border-panel-ink"
-                    }`}
-                  >
-                    {revealed && (
-                      <span className={`font-mono text-[11px] font-bold ${isGood ? "text-violet-deep" : "text-coral-ink"}`}>
-                        {isGood ? "BIEN HECHO" : "MAL HECHO"}
-                      </span>
-                    )}
-                    <span>{k === "a" ? p.a : p.b}</span>
-                  </button>
-                );
-              })}
-            </div>
-            {pick !== undefined && (
-              <p className={`m-0 text-sm ${pick === p.good ? "" : ""}`} aria-live="polite">
-                <strong className={pick === p.good ? "text-violet-deep" : "text-coral-ink"}>{pick === p.good ? "✓ Bien visto. " : "✗ Era la otra. "}</strong>
-                {p.why}
-              </p>
-            )}
-          </section>
-        );
-      })}
+      <PairPicker pairs={PAIRS} picks={picks} setPicks={setPicks} />
       <section className="grid gap-3">
         <h3 className="m-0 font-display text-base font-bold">Seis preguntas para encontrar edge cases</h3>
         <p className="m-0 text-sm text-panel-muted">Hazlas sobre cualquier flujo antes de darlo por terminado. Las vas a usar en el Refuerzo.</p>
@@ -226,7 +187,7 @@ const HUNT = [
   },
 ];
 
-const QUIZ = [
+const QUIZ: QuizItem[] = [
   {
     q: "En «Cuando llega un pedido, si hay stock, confirmarlo», ¿cuál es el trigger?",
     options: ["Llega un pedido", "Hay stock", "Confirmarlo"],
@@ -256,13 +217,10 @@ const QUIZ = [
 export function Refuerzo06({ onReady }: StepProps) {
   const [cls, setCls] = useState<Record<number, Kind>>({});
   const [hunt, setHunt] = useState<Record<number, number>>({});
-  const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [checked, setChecked] = useState(false);
+  const [quizOk, setQuizOk] = useState(false);
 
   const clsOk = CLASSIFY.every((c, i) => cls[i] === c.kind);
   const huntOk = HUNT.every((h, i) => hunt[i] !== undefined && h.options[hunt[i]].right);
-  const score = QUIZ.filter((q, i) => answers[i] === q.right).length;
-  const quizOk = checked && score >= 3;
   const all = clsOk && huntOk && quizOk;
   useEffect(() => onReady?.(all), [all]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -309,52 +267,8 @@ export function Refuerzo06({ onReady }: StepProps) {
       </Exercise>
 
       <Exercise n={3} title="Check" ok={quizOk}>
-        {QUIZ.map((q, i) => (
-          <fieldset key={q.q} className="grid gap-2 border-0 p-0">
-            <legend className="float-left mb-2 w-full font-bold">{i + 1}. {q.q}</legend>
-            {q.options.map((o, j) => (
-              <button key={o} type="button" aria-pressed={answers[i] === j} onClick={() => { setAnswers({ ...answers, [i]: j }); setChecked(false); }} className={chip(answers[i] === j)}>{o}</button>
-            ))}
-            {checked && answers[i] !== undefined && (
-              <p className={`m-0 text-sm font-bold ${answers[i] === q.right ? "text-violet-deep" : "text-coral-ink"}`}>
-                {answers[i] === q.right ? "✓ " : "✗ "}{q.why}
-              </p>
-            )}
-          </fieldset>
-        ))}
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="button" disabled={Object.keys(answers).length < QUIZ.length} onClick={() => setChecked(true)} className="min-h-11 rounded-full bg-violet px-4 text-sm font-bold text-on-violet disabled:opacity-40">Revisar respuestas</button>
-          {checked && <p className={`m-0 font-bold ${quizOk ? "text-violet-deep" : "text-coral-ink"}`} aria-live="polite">{score} de 4. {quizOk ? "Check aprobado." : "Revisa las explicaciones y vuelve a intentar."}</p>}
-        </div>
+        <Quiz items={QUIZ} pass={3} onResult={setQuizOk} />
       </Exercise>
-    </div>
-  );
-}
-
-function Exercise({ n, title, ok, children }: { n: number; title: string; ok: boolean; children: React.ReactNode }) {
-  return (
-    <section className={`grid gap-3 rounded-[14px] border-2 p-4 ${ok ? "border-violet" : "border-transparent bg-panel-sunk"}`}>
-      <h3 className="m-0 flex items-center gap-2 font-display text-base font-bold">
-        <span className={`grid size-7 place-items-center rounded-full font-mono text-xs ${ok ? "bg-violet text-on-violet" : "border border-[#cfc9bc]"}`} aria-hidden="true">{ok ? "✓" : n}</span>
-        {title}
-        <span className="sr-only">{ok ? "(resuelto)" : "(pendiente)"}</span>
-      </h3>
-      {children}
-    </section>
-  );
-}
-
-function Choices({ options, picked, onPick }: { options: { text: string; right: boolean; why: string }[]; picked: number | null; onPick: (i: number) => void }) {
-  return (
-    <div className="grid gap-2">
-      {options.map((o, i) => (
-        <button key={o.text} type="button" aria-pressed={picked === i} onClick={() => onPick(i)} className={chip(picked === i)}>{o.text}</button>
-      ))}
-      {picked !== null && (
-        <p className={`m-0 text-sm font-bold ${options[picked].right ? "text-violet-deep" : "text-coral-ink"}`} aria-live="polite">
-          {options[picked].right ? "✓ " : "✗ "}{options[picked].why}
-        </p>
-      )}
     </div>
   );
 }
@@ -388,7 +302,6 @@ export function Aplicar06({ me, onReady }: StepProps) {
   const [edges, setEdges] = useState<string[]>([]);
   const [custom, setCustom] = useState("");
   const [lead, setLead] = useState("");
-  const [status, setStatus] = useState<string | null>(null);
   const [savedOnce, setSavedOnce] = useState(false);
 
   useEffect(() => {
@@ -429,24 +342,6 @@ export function Aplicar06({ me, onReady }: StepProps) {
 
   const toggle = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-  async function save() {
-    setStatus(null);
-    try {
-      await api.saveDeliverable("06", md);
-      setSavedOnce(true);
-      setStatus("Guardado en tu expediente.");
-    } catch (e) {
-      setStatus(e instanceof Error ? e.message : "No se pudo guardar.");
-    }
-  }
-
-  function download() {
-    const url = URL.createObjectURL(new Blob([md], { type: "text/markdown" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: "06-flujo-pedidos.md" });
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="grid content-start gap-5">
@@ -485,16 +380,7 @@ export function Aplicar06({ me, onReady }: StepProps) {
         )}
       </div>
 
-      <div className="grid content-start gap-3">
-        <p className="eyebrow m-0 text-panel-muted">Tu entregable en Markdown</p>
-        <pre className="max-h-[480px] overflow-auto whitespace-pre-wrap rounded-[14px] bg-panel-ink p-4 font-mono text-xs leading-relaxed text-ink">{md}</pre>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={save} className="min-h-11 rounded-full bg-violet px-4 text-sm font-bold text-on-violet">Guardar en el expediente</button>
-          <button type="button" onClick={download} className="min-h-11 rounded-full border border-panel-ink px-4 text-sm">Descargar .md</button>
-          <button type="button" onClick={() => navigator.clipboard.writeText(md).then(() => setStatus("Copiado."))} className="min-h-11 rounded-full border border-panel-ink px-4 text-sm">Copiar</button>
-        </div>
-        {status && <p className="m-0 text-sm font-bold" aria-live="polite">{status}</p>}
-      </div>
+      <Deliverable moduleId="06" filename="06-flujo-pedidos.md" md={md} onSaved={() => setSavedOnce(true)} />
     </div>
   );
 }

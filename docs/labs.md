@@ -35,6 +35,16 @@ Estructura de pantalla: objeto visual a la izquierda o al centro; a su lado el c
 
 ## Fichas
 
+### Módulo 00 · El orquestador y el kit gratis (`src/modules/m00/`)
+- Objetivo: entender qué hace un orquestador y dejar listo el kit base, sabiendo para qué sirve cada herramienta, sus alternativas y qué cambia entre gratis y pago.
+- Concepto: orquestar = decidir qué pedir, a qué herramienta y verificar lo que vuelve. Las 7 familias de herramientas (chat con IA, construir con IA, diseño, código y versiones, deploy, automatización, datos), que se abren con su herramienta del kit y un ejemplo de la tienda. Las 4 diferencias entre gratis y pago: límites de uso, modelos, funciones y qué se hace con tus datos.
+- Ejemplos: 3 pares bien/mal hecho (dónde llevar los pedidos, dónde guardar una clave, cuándo pagar).
+- Lab (resolver): setup guiado del kit base, una tarjeta por herramienta en orden: gestor de contraseñas, cuenta de Google, Claude, ChatGPT, Gemini, GitHub y Cloudflare. Cada tarjeta dice para qué sirve, alternativas, comparador Gratis/Pago (qué incluye, qué agrega pagar y cuándo valdría la pena) y un checklist de pasos que se marca y se guarda. Las herramientas que se crean después (Make, Telegram, Figma, Canva, clave de Gemini) aparecen con el módulo donde se usan. Retos que se marcan solos: gestor creado antes que las demás cuentas · verificación en dos pasos en Google, GitHub y Cloudflare · las 7 cuentas listas · ninguna tarjeta agregada · comparar gratis y pago en al menos 3 herramientas.
+- Refuerzo: «¿qué herramienta usarías?» (6 situaciones de la tienda), «¿necesitas pagar?» (4 situaciones) y check de 4 preguntas (3 correctas).
+- Aplicar al caso: el kit de Mi emprendimiento: para cada necesidad del negocio elige la herramienta y el lab sugiere la del kit; sale un Markdown con el kit y el estado de las cuentas.
+- Datos de planes: del doc «Kit de herramientas» verificado el 23 de noviembre de 2026; se revisan antes de cada cohorte y se muestra la fecha en pantalla.
+- Personajes: `senala` (concepto y lab), `lupa` (ejemplos y refuerzo), `pensativo` (aplicar), `capa` al completar.
+
 ### Módulo 06 · Lógica y flujos (construido, `src/modules/m06/`)
 - Objetivo: convertir una idea en reglas que una máquina pueda seguir, pensando en nodos, incluido qué pasa cuando algo sale mal.
 - Concepto: la frase "Cuando [trigger], si [condición], entonces [acción]; si no, [otra acción]", qué son los nodos, y 9 términos que se abren con un ejemplo de la tienda: Trigger, Condition (IF), ELSE, Router, Action, Loop, Error handler, State, Edge case.
