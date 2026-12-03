@@ -10,36 +10,61 @@ import { MarkdownPreview, checkJson, findTables, type FieldType } from "./format
 type PieceId = "rol" | "tarea" | "contexto" | "formato" | "ejemplos" | "restricciones";
 type Fmt = "tabla" | "lista" | "json";
 
-export const PIECES: { id: PieceId; name: string; en: string; options: { id: string; text: string }[] }[] = [
-  { id: "rol", name: "Rol", en: "Role", options: [{ id: "r1", text: "Eres la redactora de una repostería artesanal." }] },
-  { id: "tarea", name: "Tarea", en: "Task", options: [{ id: "t1", text: "Escribe la descripción de 3 pasteles para el catálogo: chocolate, tres leches y fresa." }] },
-  { id: "contexto", name: "Contexto", en: "Context", options: [{ id: "c1", text: "Vendemos por encargo. Nuestros clientes buscan pasteles para cumpleaños y quieren saber qué los hace especiales." }] },
-  { id: "formato", name: "Formato", en: "Format", options: [
-    { id: "tabla", text: "Responde con una tabla en Markdown con las columnas Producto, Descripción y Precio." },
-    { id: "lista", text: "Responde con una lista con viñetas, un pastel por línea." },
-    { id: "json", text: 'Responde solo con JSON: una lista de objetos con "nombre", "descripcion" y "precio".' },
+type Q = "good" | "vague";
+export const PIECES: { id: PieceId; name: string; en: string; options: { id: string; text: string; q: Q }[] }[] = [
+  { id: "rol", name: "Rol", en: "Role", options: [
+    { id: "rv", text: "Eres un experto en todo.", q: "vague" },
+    { id: "r1", text: "Eres la redactora de una repostería artesanal.", q: "good" },
   ] },
-  { id: "ejemplos", name: "Ejemplos", en: "Examples", options: [{ id: "e1", text: "Ejemplo del tono: «Chocolate intenso, húmedo y sin exceso de azúcar.»" }] },
-  { id: "restricciones", name: "Restricciones", en: "Constraints", options: [{ id: "x1", text: "Máximo 15 palabras por descripción. No inventes precios: chocolate L 450, tres leches L 520, fresa L 380." }] },
+  { id: "tarea", name: "Tarea", en: "Task", options: [
+    { id: "tv", text: "Escribe algo sobre mis pasteles.", q: "vague" },
+    { id: "t1", text: "Escribe la descripción de 3 pasteles para el catálogo: chocolate, tres leches y fresa.", q: "good" },
+  ] },
+  { id: "contexto", name: "Contexto", en: "Context", options: [
+    { id: "cv", text: "Es para mi negocio.", q: "vague" },
+    { id: "c1", text: "Vendemos por encargo. Nuestros clientes buscan pasteles para cumpleaños y quieren saber qué los hace especiales.", q: "good" },
+  ] },
+  { id: "formato", name: "Formato", en: "Format", options: [
+    { id: "tabla", text: "Responde con una tabla en Markdown con las columnas Producto, Descripción y Precio.", q: "good" },
+    { id: "lista", text: "Responde con una lista con viñetas, un pastel por línea.", q: "good" },
+    { id: "json", text: 'Responde solo con JSON: una lista de objetos con "nombre", "descripcion" y "precio".', q: "good" },
+  ] },
+  { id: "ejemplos", name: "Ejemplos", en: "Examples", options: [{ id: "e1", text: "Ejemplo del tono: «Chocolate intenso, húmedo y sin exceso de azúcar.»", q: "good" }] },
+  { id: "restricciones", name: "Restricciones", en: "Constraints", options: [
+    { id: "xv", text: "Sé breve y no inventes.", q: "vague" },
+    { id: "x1", text: "Máximo 15 palabras por descripción. No inventes precios: chocolate L 450, tres leches L 520, fresa L 380.", q: "good" },
+  ] },
 ];
+
+const quality = (sel: Partial<Record<PieceId, string>>, p: PieceId): Q | null => {
+  const id = sel[p];
+  if (!id) return null;
+  return PIECES.find((x) => x.id === p)!.options.find((o) => o.id === id)!.q;
+};
 
 const CAKES = ["Chocolate", "Tres leches", "Fresa"];
 
 function simulate(sel: Partial<Record<PieceId, string>>) {
   const notes: string[] = [];
   if (!sel.tarea) return { kind: "md" as const, body: "¿En qué te puedo ayudar hoy?", notes: ["Sin tarea, la IA no sabe qué hacer."] };
-  const specific = !!sel.contexto || !!sel.rol;
+  if (quality(sel, "tarea") === "vague") return { kind: "md" as const, body: "¡Tus pasteles son una delicia! Cada uno está hecho con amor y los mejores ingredientes, perfectos para endulzar cualquier momento especial.", notes: ["«Algo sobre mis pasteles» no es una tarea: no dice qué escribir, de cuáles ni para qué. Salió un texto que no sirve para nada concreto."] };
+  const specific = quality(sel, "contexto") === "good" || quality(sel, "rol") === "good";
   const styled = !!sel.ejemplos;
-  const limited = !!sel.restricciones;
+  const limited = quality(sel, "restricciones") === "good";
+  const vagueNotes: string[] = [];
+  if (quality(sel, "rol") === "vague") vagueNotes.push("«Experto en todo» no le dice nada: es como no poner rol.");
+  if (quality(sel, "contexto") === "vague") vagueNotes.push("«Es para mi negocio» no cuenta nada que la IA no supiera.");
+  if (quality(sel, "restricciones") === "vague") vagueNotes.push("«No inventes» sin darle los precios no sirve: si no tiene el dato, lo inventa igual.");
   const descs = styled
     ? ["Chocolate intenso, húmedo, con ganache brillante.", "Bizcocho bañado en tres leches, suave y fresco.", "Fresas naturales y crema ligera, sabor de temporada."]
     : specific
       ? ["Ideal para cumpleaños: bizcocho de chocolate húmedo cubierto con ganache que encanta a grandes y chicos.", "El clásico de las celebraciones: bizcocho esponjoso bañado en tres leches, suave y perfecto para compartir en familia.", "Fresco y colorido: crema batida con fresas naturales, la opción favorita para fiestas de día."]
       : ["Un pastel delicioso perfecto para cualquier ocasión, elaborado con los mejores ingredientes y mucho amor para que disfrutes cada bocado.", "Una deliciosa opción que no puede faltar en tu mesa, preparada con dedicación y los ingredientes de la más alta calidad.", "Un sabor irresistible que conquistará a todos tus invitados, hecho con amor y frescura en cada detalle."];
   const prices = limited ? ["L 450", "L 520", "L 380"] : ["$25", "$30", "$22"];
-  if (!specific) notes.push("Sin rol ni contexto, el texto es genérico: podría ser de cualquier pastelería.");
+  notes.push(...vagueNotes);
+  if (!specific) notes.push("Sin rol ni contexto precisos, el texto es genérico: podría ser de cualquier pastelería.");
   if (!styled) notes.push("Sin ejemplo, el tono lo decide la IA.");
-  if (!limited) notes.push("Sin restricciones, inventó precios en dólares y se alargó.");
+  if (!limited && !sel.restricciones) notes.push("Sin restricciones, inventó precios en dólares y se alargó.");
   const fmt = sel.formato as Fmt | undefined;
   if (!fmt) {
     notes.push("Sin formato, responde en párrafos: difícil de copiar al catálogo.");
@@ -109,6 +134,7 @@ export function Lab02({ onReady }: StepProps) {
 
   const out = simulate(st.sel);
   const count = PIECES.filter((p) => st.sel[p.id]).length;
+  const goodCount = PIECES.filter((p) => quality(st.sel, p.id) === "good").length;
 
   // Parte 2
   const tables = findTables(st.md);
@@ -135,7 +161,7 @@ export function Lab02({ onReady }: StepProps) {
   }, [mdOk, jc?.ok]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const retos = [
-    { text: "Armaste un pedido con las 6 piezas", ok: count === PIECES.length },
+    { text: "Armaste un pedido con las 6 piezas bien definidas", ok: goodCount === PIECES.length },
     { text: "Probaste los 3 formatos en el armador", ok: st.formats.length >= 3 },
     { text: "Tu IA te dio una tabla en Markdown válida", ok: st.mdOk },
     { text: "Tu IA te dio un JSON válido con los campos y tipos correctos", ok: st.jsonOk },
@@ -157,13 +183,17 @@ export function Lab02({ onReady }: StepProps) {
         </div>
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="grid content-start gap-3">
-            <p className="m-0 text-sm font-bold">{count} de {PIECES.length} piezas</p>
+            <p className="m-0 text-sm font-bold">{count} de {PIECES.length} piezas · {goodCount} precisas</p>
+            <p className="m-0 text-sm text-panel-muted">Algunas piezas tienen una versión vaga y una precisa. Prueba las dos y mira la diferencia.</p>
             {PIECES.map((p) => (
               <div key={p.id} className="grid gap-2 rounded-[14px] bg-panel-sunk p-3">
                 <p className="m-0 text-sm"><strong>{p.name}</strong> <span className="font-mono text-[11px] text-panel-muted">{p.en}</span></p>
                 <div className="grid gap-2">
                   {p.options.map((o) => (
-                    <button key={o.id} type="button" aria-pressed={st.sel[p.id] === o.id} onClick={() => toggle(p.id, o.id)} className={chip(st.sel[p.id] === o.id)}>{o.text}</button>
+                    <button key={o.id} type="button" aria-pressed={st.sel[p.id] === o.id} onClick={() => toggle(p.id, o.id)} className={chip(st.sel[p.id] === o.id)}>
+                      {p.options.length > 1 && p.id !== "formato" && <span className="mr-1 font-mono text-[10px] uppercase opacity-70">{o.q === "good" ? "precisa" : "vaga"}</span>}
+                      {o.text}
+                    </button>
                   ))}
                 </div>
               </div>

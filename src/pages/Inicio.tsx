@@ -36,6 +36,7 @@ export function Inicio({ me }: { me: Me }) {
               </>
             )}
           </div>
+          <PhaseTrack me={me} phaseId={currentPhase} nextId={next.id} />
         </div>
         <Guide character="senala-arriba" alt="Astronauta de Antimateria señalando la fase actual">
           {caso ? "Tu fase actual está marcada en la órbita." : "Empieza por el módulo 00: en una sesión tienes tu kit listo."}
@@ -79,5 +80,38 @@ export function Inicio({ me }: { me: Me }) {
         </ol>
       </section>
     </div>
+  );
+}
+
+// Recorrido de la fase actual: un punto por módulo que se llena con los pasos hechos.
+function PhaseTrack({ me, phaseId, nextId }: { me: Me; phaseId: string; nextId: string }) {
+  const mods = MODULES.filter((m) => m.phase === phaseId);
+  return (
+    <nav aria-label="Tu recorrido en esta fase" className="mt-8">
+      <ol className="m-0 grid list-none p-0" style={{ gridTemplateColumns: `repeat(${mods.length}, minmax(0, 1fr))` }}>
+        {mods.map((m, i) => {
+          const pr = me.progress.find((p) => p.module_id === m.id);
+          const done = !!pr?.completed_at;
+          const steps = done ? 5 : pr ? Math.min(5, pr.step + 1) : 0;
+          const isNext = m.id === nextId;
+          return (
+            <li key={m.id} className="relative grid justify-items-center gap-2 text-center">
+              {i > 0 && <span aria-hidden="true" className={`absolute right-1/2 top-6 h-0.5 w-full ${done || steps ? "bg-violet" : "bg-line-strong"}`} />}
+              <Link href={`/modulo/${m.id}`} className="relative z-10 grid size-12 place-items-center rounded-full no-underline" aria-label={`${m.id} ${m.title}: ${done ? "completado" : steps ? `${steps} de 5 pasos` : "sin empezar"}`}>
+                <svg viewBox="0 0 48 48" className="absolute inset-0" aria-hidden="true">
+                  <circle cx="24" cy="24" r="21" fill={done ? "#5b55e0" : "#1e1d26"} stroke="#3a3946" strokeWidth="3" />
+                  {!done && steps > 0 && (
+                    <circle cx="24" cy="24" r="21" fill="none" stroke="#5b55e0" strokeWidth="3" strokeDasharray={`${(steps / 5) * 132} 132`} transform="rotate(-90 24 24)" strokeLinecap="round" />
+                  )}
+                  {isNext && !done && <circle cx="24" cy="24" r="23" fill="none" stroke="#a9a4f7" strokeWidth="1.5" />}
+                </svg>
+                <span className={`relative font-mono text-xs font-bold ${done ? "text-on-violet" : "text-ink"}`}>{done ? "✓" : m.id}</span>
+              </Link>
+              <span className={`text-xs leading-tight ${isNext ? "font-bold text-ink" : "text-ink-muted"}`}>{m.title}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }

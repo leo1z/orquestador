@@ -12,8 +12,8 @@ const PIECES = [
   { name: "Rol", en: "Role", what: "Quién quieres que sea la IA.", ex: "Eres la redactora de una repostería artesanal." },
   { name: "Tarea", en: "Task", what: "Qué tiene que hacer, con un verbo claro.", ex: "Escribe la descripción de 3 pasteles para el catálogo." },
   { name: "Contexto", en: "Context", what: "Lo que la IA no sabe y necesita para hacerlo bien.", ex: "Vendemos por encargo para cumpleaños." },
-  { name: "Formato", en: "Format", what: "Cómo quieres la respuesta: tabla, lista, JSON, largo.", ex: "Tabla en Markdown con Producto, Descripción y Precio." },
-  { name: "Ejemplos", en: "Examples", what: "Una muestra de cómo se ve lo bueno.", ex: "«Chocolate intenso, húmedo y sin exceso de azúcar.»" },
+  { name: "Formato", en: "Format", what: "Cómo quieres la respuesta: tabla, lista, JSON, largo.", ex: "Responde en una tabla en Markdown con Producto, Descripción y Precio." },
+  { name: "Ejemplos", en: "Examples", what: "Una muestra de cómo se ve lo bueno.", ex: "Ejemplo del tono: «Chocolate intenso, húmedo y sin exceso de azúcar.»" },
   { name: "Restricciones", en: "Constraints", what: "Límites y datos que no puede cambiar.", ex: "Máximo 15 palabras. Precios: L 450, L 520 y L 380." },
 ];
 
@@ -29,8 +29,20 @@ const JSON_PARTS = [
   { code: ",", what: "Coma: separa un dato del siguiente. El último no lleva coma." },
 ];
 
+// El JSON de ejemplo partido en trozos; cada trozo apunta a su explicación en JSON_PARTS (null = espacio).
+const JSON_CODE: [string, number | null][][] = [
+  [["[", 0]],
+  [["  ", null], ["{", 1]],
+  [["    ", null], ['"nombre"', 2], [": ", null], ['"Chocolate"', 3], [",", 6]],
+  [["    ", null], ['"precio"', 2], [": ", null], ["450", 4], [",", 6]],
+  [["    ", null], ['"disponible"', 2], [": ", null], ["true", 5]],
+  [["  ", null], ["}", 1]],
+  [["]", 0]],
+];
+
 export function Concepto02() {
   const [md, setMd] = useState(MD_START);
+  const [piece, setPiece] = useState(0);
   const [part, setPart] = useState(0);
   return (
     <div className="grid gap-8">
@@ -40,16 +52,31 @@ export function Concepto02() {
 
       <section className="grid gap-3">
         <h3 className="m-0 font-display text-lg font-bold">1 · Las 6 piezas de un pedido</h3>
-        <ol className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+        <p className="m-0 text-sm">Este pedido tiene las 6. Toca una pieza en el texto o en la lista para ver cuál es y para qué sirve.</p>
+        <p className="m-0 rounded-[14px] bg-panel p-4 text-base leading-loose">
           {PIECES.map((p, i) => (
-            <li key={p.name} className="grid gap-1 rounded-[14px] bg-panel-sunk p-4 text-sm">
-              <span className="font-mono text-[11px] text-panel-muted">{i + 1} · {p.en}</span>
-              <strong className="font-display text-base">{p.name}</strong>
-              <span>{p.what}</span>
-              <span className="text-panel-muted">Ej.: {p.ex}</span>
-            </li>
+            <span key={p.name}>
+              <span role="button" tabIndex={0} onClick={() => setPiece(i)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPiece(i); } }}
+                className={`cursor-pointer rounded px-1 [box-decoration-break:clone] ${piece === i ? "bg-violet text-on-violet" : "bg-panel-sunk hover:bg-[#e3ddd0]"}`}>
+                {p.ex.replace(/^«|»$/g, "")}
+              </span>{" "}
+            </span>
           ))}
-        </ol>
+        </p>
+        <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+          <div className="flex flex-wrap content-start gap-2" role="group" aria-label="Piezas">
+            {PIECES.map((p, i) => (
+              <button key={p.name} type="button" aria-pressed={piece === i} onClick={() => setPiece(i)} className={`min-h-11 rounded-full px-4 text-sm ${piece === i ? "bg-violet font-bold text-on-violet" : "border border-[#b9b2a3]"}`}>
+                {i + 1} · {p.name}
+              </button>
+            ))}
+          </div>
+          <div key={piece} className="anim-enter grid gap-1 rounded-[14px] bg-panel-sunk p-4 text-sm" aria-live="polite">
+            <span className="font-mono text-[11px] text-panel-muted">{PIECES[piece].en}</span>
+            <strong className="font-display text-base">{PIECES[piece].name}</strong>
+            <span>{PIECES[piece].what}</span>
+          </div>
+        </div>
         <p className="m-0 text-sm">No siempre hacen falta las 6. Rol, tarea y formato casi siempre; contexto, ejemplos y restricciones cuando el resultado tiene que salir exacto.</p>
       </section>
 
@@ -77,20 +104,25 @@ export function Concepto02() {
           JSON (JavaScript Object Notation) es un formato estricto que leen las apps y las automatizaciones. Se pide cuando la respuesta no la va a leer una persona, sino otro programa. Toca cada parte:
         </p>
         <div className="grid gap-3 md:grid-cols-2">
-          <pre className="m-0 rounded-[14px] bg-panel-ink p-4 font-mono text-sm leading-relaxed text-ink" aria-hidden="true">{`[
-  {
-    "nombre": "Chocolate",
-    "precio": 450,
-    "disponible": true
-  }
-]`}</pre>
+          <pre className="m-0 rounded-[14px] bg-panel-ink p-4 font-mono text-sm leading-loose text-ink" aria-label="Ejemplo de JSON: toca una parte">
+            {JSON_CODE.map((line, li) => (
+              <span key={li} className="block">
+                {line.map(([t, k], ti) =>
+                  k === null ? <span key={ti}>{t}</span> : (
+                    <span key={ti} role="button" tabIndex={0} onClick={() => setPart(k)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPart(k); } }}
+                      className={`cursor-pointer rounded px-0.5 transition-colors ${part === k ? "bg-violet text-on-violet" : "hover:bg-[#2a2938]"}`}>{t}</span>
+                  ),
+                )}
+              </span>
+            ))}
+          </pre>
           <div className="grid content-start gap-2">
             <div className="flex flex-wrap gap-2" role="group" aria-label="Partes del JSON">
               {JSON_PARTS.map((p, i) => (
                 <button key={p.code} type="button" aria-pressed={part === i} onClick={() => setPart(i)} className={`min-h-11 rounded-[10px] px-3 font-mono text-sm ${part === i ? "bg-violet font-bold text-on-violet" : "border border-[#cfc9bc]"}`}>{p.code}</button>
               ))}
             </div>
-            <p className="m-0 rounded-[14px] bg-panel-sunk p-3 text-sm" aria-live="polite">{JSON_PARTS[part].what}</p>
+            <p key={part} className="anim-enter m-0 rounded-[14px] bg-panel-sunk p-3 text-sm" aria-live="polite"><strong className="font-mono">{JSON_PARTS[part].code}</strong> · {JSON_PARTS[part].what}</p>
           </div>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
