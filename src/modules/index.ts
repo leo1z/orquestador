@@ -1,5 +1,7 @@
 import type { ModuleDef } from "./types";
 import { Lab00 } from "./m00/Lab";
+import { Lab01 } from "./m01/Lab";
+import { Aplicar01, Concepto01, Ejemplos01, Refuerzo01 } from "./m01/Steps";
 import { Aplicar00, Concepto00, Ejemplos00, Refuerzo00 } from "./m00/Steps";
 import { Lab06 } from "./m06/Lab";
 import { Aplicar06, Concepto06, Ejemplos06, Refuerzo06 } from "./m06/Steps";
@@ -15,6 +17,13 @@ export const MODULE_CONTENT: Partial<Record<string, ModuleDef>> = {
     { Component: Lab00, notReady: "Te faltan retos del setup. Puedes seguir y volver cuando termines de crear las cuentas." },
     { Component: Refuerzo00, guide: { ...lupa, text: "Situaciones de la tienda: elige la herramienta como lo harías de verdad." }, notReady: "Te falta resolver ejercicios o aprobar el check (3 de 4)." },
     { Component: Aplicar00, guide: { character: "pensativo", alt: "Astronauta de Antimateria pensando", text: "Tu kit puede cambiar con el tiempo. Lo importante es saber por qué elegiste cada herramienta." }, notReady: "Elige una herramienta para cada necesidad y guarda tu kit en el expediente." },
+  ],
+  "01": [
+    { Component: Concepto01, guide: { character: "senala", alt: "Astronauta de Antimateria señalando", text: "Mueve la temperatura y mira cómo cambia la palabra que elige." } },
+    { Component: Ejemplos01, guide: { ...lupa, text: "Elige antes de leer la explicación: así se nota qué ya sabías." }, notReady: "Te faltan pares por elegir. Puedes seguir y volver después." },
+    { Component: Lab01, notReady: "Te faltan retos del lab. Puedes seguir y volver cuando hayas probado las 3 apps." },
+    { Component: Refuerzo01, guide: { ...lupa, text: "Si dudas, piensa: ¿esto es un dato de hoy, una cuenta difícil o algo que se repite?" }, notReady: "Te falta resolver ejercicios o aprobar el check (3 de 4)." },
+    { Component: Aplicar01, guide: { character: "pensativo", alt: "Astronauta de Antimateria pensando", text: "Tu guía no es definitiva: ajústala cuando una app te funcione mejor." }, notReady: "Completa las 6 tareas, elige al menos 3 reglas y guarda tu guía." },
   ],
   "06": [
     { Component: Concepto06, guide: { ...lupa, text: "Cada IF necesita su ELSE. Vas a ver por qué en el Lab." } },

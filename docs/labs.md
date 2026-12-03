@@ -45,6 +45,16 @@ Estructura de pantalla: objeto visual a la izquierda o al centro; a su lado el c
 - Datos de planes: del doc «Kit de herramientas» verificado el 23 de noviembre de 2026; se revisan antes de cada cohorte y se muestra la fecha en pantalla.
 - Personajes: `senala` (concepto y lab), `lupa` (ejemplos y refuerzo), `pensativo` (aplicar), `capa` al completar.
 
+### Módulo 01 · Cómo funciona una IA (`src/modules/m01/`)
+- Objetivo: entender qué pasa por dentro de un LLM y elegir app, modo de esfuerzo y función según la tarea.
+- Concepto: tokens (contador que parte una frase en tokens aproximados), predicción de la siguiente palabra con un control de temperatura que muestra por qué las respuestas cambian y por qué puede inventar, ventana de contexto, fecha de corte; modelos rápidos frente a modelos que piensan y niveles de esfuerzo; las funciones de ChatGPT, Gemini y Claude en una matriz que se toca (búsqueda web, investigación profunda, proyectos, memoria, canvas o artifacts, imágenes, voz, asistentes propios) con qué trae cada una gratis.
+- Ejemplos: 3 pares bien/mal hecho (modo rápido o pensar para calcular costos, preguntar precios actuales sin y con búsqueda, un chat con todo mezclado o un proyecto por tema).
+- Lab (experimentar), 3 partes: (1) ventana de contexto: se agregan mensajes de la tienda, los más viejos salen cuando se llena y la IA «olvida» las instrucciones; se arregla guardándolas en el Proyecto; (2) selector: 6 tareas de la tienda, se elige modo y función y el lab explica si conviene; (3) prueba real: el mismo pedido en las 3 apps, calificado con una rúbrica de 4 criterios. Retos que se marcan solos.
+- Refuerzo: situaciones de qué modo y función usar, verdadero o falso sobre cómo funciona y check de 4 preguntas (3 correctas).
+- Aplicar al caso: mi guía de uso de IA para el emprendimiento: para cada tarea frecuente del negocio, app, modo y función, más las reglas de uso que adopta. Markdown.
+- Datos de modelos y funciones en `src/modules/m01/apps.ts` con fecha de verificación; los nombres de modelos cambian seguido y no se enseñan de memoria.
+- Personajes: `senala` (concepto), `lupa` (ejemplos y refuerzo), `estrellado` en el lab cuando la IA olvida, `pensativo` (aplicar).
+
 ### Módulo 06 · Lógica y flujos (construido, `src/modules/m06/`)
 - Objetivo: convertir una idea en reglas que una máquina pueda seguir, pensando en nodos, incluido qué pasa cuando algo sale mal.
 - Concepto: la frase "Cuando [trigger], si [condición], entonces [acción]; si no, [otra acción]", qué son los nodos, y 9 términos que se abren con un ejemplo de la tienda: Trigger, Condition (IF), ELSE, Router, Action, Loop, Error handler, State, Edge case.
