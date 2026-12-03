@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { api } from "../lib/api";
 import { MarkdownPreview } from "../components/markdown";
+import { Respuesta } from "../game/Respuesta";
 
 export const chip = (on: boolean) =>
   `min-h-11 rounded-[14px] border px-3 py-2 text-left text-sm ${on ? "border-violet bg-violet font-bold text-on-violet" : "border-[#cfc9bc] hover:border-panel-ink"}`;
@@ -28,9 +29,7 @@ export function Choices({ options, picked, onPick }: { options: ChoiceOption[]; 
         <button key={o.text} type="button" aria-pressed={picked === i} onClick={() => onPick(i)} className={chip(picked === i)}>{o.text}</button>
       ))}
       {picked !== null && (
-        <p className={`m-0 text-sm font-bold ${options[picked].right ? "text-violet-deep" : "text-coral-ink"}`} aria-live="polite">
-          {options[picked].right ? "✓ " : "✗ "}{options[picked].why}
-        </p>
+        <Respuesta key={picked} ok={options[picked].right}>{options[picked].why}</Respuesta>
       )}
     </div>
   );
@@ -128,10 +127,7 @@ export function PairPicker({ pairs, picks, setPicks }: { pairs: Pair[]; picks: R
               })}
             </div>
             {pick !== undefined && (
-              <p className="m-0 text-sm" aria-live="polite">
-                <strong className={pick === p.good ? "text-violet-deep" : "text-coral-ink"}>{pick === p.good ? "✓ Bien visto. " : "✗ Era la otra. "}</strong>
-                {p.why}
-              </p>
+              <Respuesta key={pick} ok={pick === p.good} title={pick === p.good ? "Bien visto" : "Era la otra"}>{p.why}</Respuesta>
             )}
           </section>
         );
@@ -146,6 +142,7 @@ export interface QuizItem { q: string; options: string[]; right: number; why: st
 export function Quiz({ items, pass, onResult }: { items: QuizItem[]; pass: number; onResult: (ok: boolean) => void }) {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [checked, setChecked] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const score = items.filter((q, i) => answers[i] === q.right).length;
   const ok = checked && score >= pass;
   return (
@@ -165,17 +162,17 @@ export function Quiz({ items, pass, onResult }: { items: QuizItem[]; pass: numbe
         <button
           type="button"
           disabled={Object.keys(answers).length < items.length}
-          onClick={() => { setChecked(true); onResult(score >= pass); }}
-          className="min-h-11 rounded-full border-2 border-panel-ink px-4 text-sm font-bold disabled:opacity-40"
+          onClick={() => { setChecked(true); setAttempt((a) => a + 1); onResult(score >= pass); }}
+          className="min-h-11 rounded-full border-2 border-b-4 border-panel-ink px-5 text-sm font-bold active:translate-y-0.5 active:border-b-2 disabled:opacity-40"
         >
-          Revisar respuestas
+          Comprobar
         </button>
-        {checked && (
-          <p className={`m-0 font-bold ${ok ? "text-violet-deep" : "text-coral-ink"}`} aria-live="polite">
-            {score} de {items.length}. {ok ? "Check aprobado." : "Revisa las explicaciones y vuelve a intentar."}
-          </p>
-        )}
       </div>
+      {checked && (
+        <Respuesta key={attempt} ok={ok} title={`${score} de ${items.length}`}>
+          {ok ? "Check aprobado." : `Necesitas ${pass}. Lee las explicaciones de arriba y vuelve a intentar.`}
+        </Respuesta>
+      )}
     </div>
   );
 }

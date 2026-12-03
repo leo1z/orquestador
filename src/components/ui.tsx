@@ -19,7 +19,7 @@ export function Link({ href, children, ...rest }: AnchorHTMLAttributes<HTMLAncho
 }
 
 export const btnPrimary =
-  "inline-flex min-h-11 items-center justify-center rounded-full bg-violet px-5 text-sm font-bold text-on-violet transition hover:brightness-110 disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center rounded-full border-b-4 border-violet-deep bg-violet px-5 text-sm font-bold text-on-violet transition-[transform,filter] duration-100 hover:brightness-110 active:translate-y-0.5 active:border-b-2 disabled:opacity-50";
 export const btnSecondary =
   "inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong px-5 text-sm text-ink transition hover:border-ink";
 

@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "../../lib/api";
 import { Aviso, ChatSimulado, EncuentraElError, SoltarEn, Telefono, type Fragmento } from "../../components/sim";
 import type { StepProps } from "../types";
-import { Deliverable, Exercise, PairPicker, Quiz, ScenarioList, allRight, chip, type Pair, type QuizItem, type Scenario } from "../shared";
+import { Deliverable, PairPicker, Quiz, ScenarioList, allRight, chip, type Pair, type QuizItem, type Scenario } from "../shared";
 import { KIT, VERIFIED_ON } from "./kit";
+import { Secuencia } from "../../game/Secuencia";
+import { Respuesta } from "../../game/Respuesta";
 import { EMPTY_SETUP, toolReady, type SetupState } from "./Lab";
 
 /* ───────── 1. Concepto ───────── */
@@ -58,7 +60,7 @@ export function Concepto00() {
     }
   }
 
-  return (
+  const juego = (
     <div className="grid gap-6">
       <div className="grid max-w-3xl gap-3">
         <p className="m-0">
@@ -99,7 +101,7 @@ export function Concepto00() {
               ))}
             </ul>
           </div>
-          {msg && <p className={`anim-enter m-0 text-sm font-bold ${msg.ok ? "text-violet-deep" : "text-coral-ink"}`} aria-live="polite">{msg.ok ? "✓ " : "✗ "}{msg.text}</p>}
+          {msg && <Respuesta key={msg.text} ok={msg.ok} title={msg.ok ? "Encaja" : "Ahí no va"}>{msg.text}</Respuesta>}
           {count === SLOTS.length && <p className="anim-enter m-0 rounded-[14px] border-2 border-violet p-3 text-sm">La tienda está completa y ninguna herramienta la hizo sola: cada una resolvió su parte. Eso es orquestar.</p>}
         </div>
         <Telefono label={`La tienda de Valeria · ${count} de ${SLOTS.length} piezas`}>
@@ -110,8 +112,10 @@ export function Concepto00() {
           ))}
         </Telefono>
       </div>
+    </div>
+  );
+  const pago = (
       <section className="grid gap-3">
-        <h3 className="m-0 font-display text-lg font-bold">Qué cambia entre gratis y pago</h3>
         <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
           {DIFFS.map((d) => (
             <li key={d.name} className="rounded-[14px] bg-panel-sunk p-4 text-sm">
@@ -125,7 +129,14 @@ export function Concepto00() {
           semana, una suscripción a la vez y mensual.
         </p>
       </section>
-    </div>
+  );
+  return (
+    <Secuencia
+      cards={[
+        { title: "Arma la tienda de Valeria", content: juego, ready: count === SLOTS.length, hint: `Coloca las ${SLOTS.length} piezas en la tienda para seguir.` },
+        { title: "Qué cambia entre gratis y pago", content: pago },
+      ]}
+    />
   );
 }
 
@@ -191,9 +202,9 @@ function ChatVsHoja({ onDone }: { onDone: () => void }) {
             ))}
           </div>
           {trust && (
-            <p className={`anim-enter m-0 text-sm font-bold ${trust === "hoja" ? "text-violet-deep" : "text-coral-ink"}`}>
-              {trust === "hoja" ? "✓ " : "✗ "}La IA contó mal y lo dijo con total seguridad. Una hoja o base de datos guarda y cuenta; la IA ayuda a leer y resumir. Cada herramienta hace su parte.
-            </p>
+            <Respuesta key={trust} ok={trust === "hoja"}>
+              La IA contó mal y lo dijo con total seguridad. Una hoja o base de datos guarda y cuenta; la IA ayuda a leer y resumir. Cada herramienta hace su parte.
+            </Respuesta>
           )}
         </div>
       )}
@@ -218,17 +229,30 @@ export function Ejemplos00({ onReady }: StepProps) {
   const [simOk, setSimOk] = useState(false);
   const done = simOk && PAIRS.every((_, i) => picks[i] !== undefined) && found.length === SETUP_VALERIA.filter((f) => f.why).length;
   useEffect(() => onReady?.(done), [done]); // eslint-disable-line react-hooks/exhaustive-deps
+  const nErr = SETUP_VALERIA.filter((f) => f.why).length;
   return (
-    <div className="grid gap-5">
-      <ChatVsHoja onDone={() => setSimOk(true)} />
-      <section className="grid gap-3 rounded-[14px] bg-panel-sunk p-4">
-        <h3 className="m-0 font-display text-base font-bold">Encuentra los errores en el setup de Valeria</h3>
-        <p className="m-0 text-sm">Toca las partes de la historia que ponen en riesgo sus cuentas o su dinero. Hay 4.</p>
-        <EncuentraElError label="Setup de Valeria" parts={SETUP_VALERIA} found={found} onFind={(i) => setFound([...found, i])} />
-      </section>
-      <p className="m-0 max-w-3xl">En cada par, elige cuál está bien hecho antes de ver por qué.</p>
-      <PairPicker pairs={PAIRS} picks={picks} setPicks={setPicks} />
-    </div>
+    <Secuencia
+      cards={[
+        { title: "¿A quién le crees: a la IA o a la hoja?", content: <ChatVsHoja onDone={() => setSimOk(true)} />, ready: simOk, hint: "Pregunta, filtra y elige a cuál le crees." },
+        {
+          title: "Encuentra los errores en el setup de Valeria",
+          ready: found.length === nErr,
+          hint: `Te faltan ${nErr - found.length} errores por encontrar.`,
+          content: (
+            <section className="grid gap-3">
+              <p className="m-0 text-sm">Toca las partes de la historia que ponen en riesgo sus cuentas o su dinero. Hay {nErr}.</p>
+              <EncuentraElError label="Setup de Valeria" parts={SETUP_VALERIA} found={found} onFind={(i) => setFound([...found, i])} />
+            </section>
+          ),
+        },
+        {
+          title: "¿Cuál está bien hecho?",
+          ready: PAIRS.every((_, i) => picks[i] !== undefined),
+          hint: "Elige en cada par.",
+          content: <><p className="m-0">Elige antes de ver por qué.</p><PairPicker pairs={PAIRS} picks={picks} setPicks={setPicks} /></>,
+        },
+      ]}
+    />
   );
 }
 
@@ -275,19 +299,23 @@ export function Refuerzo00({ onReady }: StepProps) {
   const all = dispatchOk && allRight(PAY, pay) && quizOk;
   useEffect(() => onReady?.(all), [all]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="grid gap-5">
-      <p className="m-0 text-sm text-panel-muted">Situaciones de la tienda. El último ejercicio es el check: con 3 de 4 correctas cierras el Refuerzo.</p>
-      <Exercise n={1} title="Despacho: ¿qué herramienta lo resuelve?" ok={dispatchOk}>
-        <p className="m-0 text-sm">Llegan 6 encargos a la tienda. Arrastra cada uno a la herramienta que lo resuelve, o tócalo y luego toca la herramienta.</p>
-        <SoltarEn label="Despacho de encargos" items={DISPATCH} zones={DISPATCH_ZONES} placed={which} onPlace={(id, z) => setWhich({ ...which, [id]: z })} />
-      </Exercise>
-      <Exercise n={2} title="¿Gratis o hay que pagar?" ok={allRight(PAY, pay)}>
-        <ScenarioList items={PAY} picks={pay} setPicks={setPay} />
-      </Exercise>
-      <Exercise n={3} title="Check" ok={quizOk}>
-        <Quiz items={QUIZ} pass={3} onResult={setQuizOk} />
-      </Exercise>
-    </div>
+    <Secuencia
+      cards={[
+        {
+          title: "Despacho: ¿qué herramienta lo resuelve?",
+          ready: dispatchOk,
+          hint: "Lleva cada encargo a su herramienta.",
+          content: (
+            <>
+              <p className="m-0 text-sm">Llegan 6 encargos a la tienda. Arrastra cada uno a la herramienta que lo resuelve, o tócalo y luego toca la herramienta.</p>
+              <SoltarEn label="Despacho de encargos" items={DISPATCH} zones={DISPATCH_ZONES} placed={which} onPlace={(id, z) => setWhich({ ...which, [id]: z })} />
+            </>
+          ),
+        },
+        { title: "¿Gratis o hay que pagar?", ready: allRight(PAY, pay), hint: "Resuelve las 4 situaciones.", content: <ScenarioList items={PAY} picks={pay} setPicks={setPay} /> },
+        { title: "Check: 3 de 4 para cerrar", ready: quizOk, hint: "Aprueba el check con 3 de 4.", content: <Quiz items={QUIZ} pass={3} onResult={setQuizOk} /> },
+      ]}
+    />
   );
 }
 

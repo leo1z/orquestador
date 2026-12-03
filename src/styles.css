@@ -23,6 +23,10 @@
   --color-coral-fill: #e8734a;
   --color-coral-ink: #8a3517;
   --color-success: #5fcf93;
+  /* Juego (dic 2026): acierto en verde, siempre con ícono y texto además del color. */
+  --color-success-soft: #dcf2e3;
+  --color-success-ink: #17603a;
+  --color-coral-soft: #fde9df;
 
   --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
   --font-sans: "Manrope", "Segoe UI", system-ui, sans-serif;

@@ -35,3 +35,16 @@ Uno por pantalla como máximo, siempre con su globo de texto, nunca tapando cont
 ## Voz
 
 Tuteo, frases cortas, verbo primero en botones ("Ejecutar", "Guardar en expediente"). Español para explicar, inglés para nombrar términos técnicos. Sin "por favor", sin signos de exclamación, sin emoji. Las pistas preguntan antes de responder.
+
+## Capa de juego (dic 2026)
+
+Decisión de Leo: la experiencia se siente como un journey de aprendizaje tipo Duolingo, pero el progreso se mide con **la tienda de Valeria que se arma** (una pieza por módulo, `src/game/Tienda.tsx`), no con XP ni rachas.
+
+- **Lección:** barra de 5 pasos arriba que se llena con resorte, una lección a la vez dentro de cada paso (`Secuencia`), y un solo botón abajo (Continuar). Una lección con ejercicio no deja seguir hasta resolverlo (el modo revisión sí).
+- **Respuesta inmediata:** `Respuesta` en verde (acierto) o coral (casi), siempre con ícono y título además del color; se desplaza a la vista, suena si el sonido está encendido y vibra al fallar.
+- **Cierre de módulo:** pantalla con confeti (solo aquí) y la pieza que entra a la tienda.
+- **Camino:** el inicio es un recorrido de nodos por fase, con la tienda al lado.
+- **Botones con profundidad:** borde inferior que se hunde al tocar.
+- **Sonido:** Web Audio sin archivos, apagado por defecto (`src/game/sfx.ts`).
+- Se sigue sin emoji (íconos propios en `src/game/Icon.tsx`), sin degradados ni glows, con contraste 4.5:1, 44 px y `prefers-reduced-motion`.
+- Librerías: `motion` (movimiento) y `canvas-confetti`. Skills de proyecto en `.claude/skills/`: micro-interaction, accessible-animation y svg-animation.

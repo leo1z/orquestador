@@ -54,4 +54,4 @@ npm run deploy             # build + wrangler deploy (la D1 remota ya existe y t
 
 ## Estado actual
 
-**Etapa 0 (fundaciones)** en curso: base desplegable con sesión anónima por cookie, selector de caso con lienzo de 5 preguntas, mapa de fases, estructura de módulo con sus 5 pasos y expediente. F0 completa (00 a 03) y módulo 06 construidos con el caso A. Siguiente: 04, 05, 07 y 08, y la parte en Make del 06 (ver el doc del currículo).
+**Etapa 0 (fundaciones)** en curso: base desplegable con sesión anónima por cookie, selector de caso con lienzo de 5 preguntas, mapa de fases, estructura de módulo con sus 5 pasos y expediente. F0 completa (00 a 03) y módulo 06 construidos con el caso A. Capa de juego (camino, lecciones, respuesta inmediata, tienda de Valeria que se arma) aplicada; el 00 ya va en lecciones cortas, falta pasar 01, 02, 03 y 06 a `Secuencia`. Siguiente: 04, 05, 07 y 08, y la parte en Make del 06 (ver el doc del currículo).
