@@ -10,7 +10,7 @@ export interface Phase {
 }
 
 export interface Module {
-  id: string; // "00".."21"
+  id: string; // "00".."26"
   phase: PhaseId;
   title: string;
   lab: string; // qué se experimenta en el lab
@@ -43,26 +43,27 @@ export interface CaseBrief {
 
 const CASE_A_BRIEF: CaseBrief = {
   what:
-    "Una app web para un evento con stands. Cada asistente tiene un pasaporte digital: en el ejemplo, una chaqueta de jean que va llenando con pines cada vez que visita un stand. Cuando compra, desbloquea una personalización de su chaqueta.",
+    "La herramienta de venta de un negocio pequeño: un catálogo donde los clientes piden y siguen su pedido, y un panel donde el dueño maneja productos, stock y pedidos. La IA responde a los clientes con la información real del negocio y le prepara al dueño un resumen cada semana.",
   flow: [
-    "El asistente entra a la app con su nombre",
-    "Escanea el QR de un stand y gana un pin",
-    "Compra en el stand; el emprendedor la registra y se desbloquea una personalización",
-    "Comparte su chaqueta terminada; el organizador ve visitas y ventas por stand",
+    "El cliente abre el catálogo desde Instagram, WhatsApp o un QR impreso",
+    "Elige productos, fecha de entrega y forma de pago, y confirma",
+    "Se abre WhatsApp con el pedido ya escrito y el dueño recibe un aviso por Telegram",
+    "El dueño confirma el pago y cambia el estado; el cliente lo ve en su enlace de seguimiento",
+    "Cada lunes el dueño recibe el resumen de ventas con sugerencias",
   ],
   roles: [
-    { name: "Asistente", does: "Visita stands, colecciona y personaliza" },
-    { name: "Emprendedor", does: "Muestra su QR, registra ventas y ve sus visitas" },
-    { name: "Organizador", does: "Administra los stands y ve los resultados del evento" },
+    { name: "Cliente", does: "Ve el catálogo, pide, pregunta al asistente y sigue su pedido" },
+    { name: "Dueño", does: "Administra catálogo, stock y pedidos; recibe avisos y el resumen" },
+    { name: "Ayudante (opcional)", does: "Ve los pedidos del día para prepararlos, sin ver ventas ni ajustes" },
   ],
-  keep: "Visitar o comprar desbloquea algo. Esa mecánica se mantiene; todo lo demás lo cambias por algo que conozcas.",
+  keep: "Catálogo → pedido → estado → seguimiento. Esa mecánica se mantiene; todo lo demás lo cambias por un negocio que conozcas.",
   personalize: [
-    { what: "El evento", examples: "Feria navideña, mercado de emprendedores, festival de música, feria universitaria, congreso" },
-    { what: "Qué se colecciona", examples: "Pines en una chaqueta, sellos en un pasaporte, estampas en un álbum, cartas" },
-    { what: "Qué se desbloquea al comprar", examples: "Colores y parches, un descuento, una entrada a un sorteo, un premio final" },
-    { what: "Los roles", examples: "Mínimo quien visita y quien atiende el stand; el organizador es opcional" },
+    { what: "El negocio", examples: "Repostería, ropa, accesorios, plantas, arte, comida, o servicios como fotografía o clases" },
+    { what: "Cómo vende", examples: "Con stock (ropa) o por encargo con fecha (pasteles)" },
+    { what: "Cómo cobra", examples: "Transferencia o efectivo contra entrega" },
+    { what: "Cómo entrega", examples: "Retiro en un punto o delivery por zona" },
   ],
-  outcome: "Tu app publicada con su propia dirección web, su código en GitHub y una campaña para promocionarla.",
+  outcome: "Tu catálogo publicado con su propia dirección web, su código en GitHub, avisos automáticos, un asistente que responde a tus clientes y una campaña de lanzamiento.",
 };
 
 // Guía de una pregunta del lienzo para un caso: la respuesta del ejemplo de referencia
@@ -75,45 +76,45 @@ export type CaseCanvas = Record<CanvasKey, CanvasGuide>;
 
 const CASE_A_CANVAS: CaseCanvas = {
   who: {
-    demo: "Asistentes de una feria navideña de emprendedores y los dueños de cada stand",
+    demo: "La repostería de Valeria, que vende pasteles por encargo, y sus clientes de la colonia",
     options: [
-      "Asistentes de un mercado de emprendedores y sus vendedores",
-      "Público de un festival de música y las marcas con stand",
-      "Visitantes de una feria universitaria y los grupos que exponen",
-      "Participantes de un congreso y sus patrocinadores",
+      "Una tienda de ropa que vende por Instagram y sus clientas",
+      "Un emprendimiento de plantas que entrega a domicilio",
+      "Una persona que vende arte o accesorios hechos a mano",
+      "Un servicio como fotografía o clases, con reservas",
     ],
   },
   problem: {
-    demo: "Los stands del fondo casi no reciben visitas y la gente se va sin recorrer toda la feria",
+    demo: "Los pedidos llegan por WhatsApp, se anotan a mano y a veces se pierden o se confunden las fechas de entrega",
     options: [
-      "La gente no sabe qué stands hay ni dónde están",
-      "Los emprendedores no saben cuántas personas pasan por su stand",
-      "Nadie tiene un motivo para comprar en más de un stand",
-      "Al terminar el evento no queda ningún recuerdo ni forma de volver a contactar",
+      "Los clientes preguntan lo mismo todo el día: precios, tallas, horarios",
+      "No se sabe qué productos quedan hasta que alguien pide uno que ya no hay",
+      "Hay pedidos que nadie paga y se quedan apartados",
+      "No hay forma de saber qué se vende más ni cuánto se vendió en la semana",
     ],
   },
   data: {
-    demo: "Entra: el QR escaneado en cada stand y las compras que registra el emprendedor. Sale: pines ganados, personalizaciones desbloqueadas y visitas por stand",
+    demo: "Entra: productos con precio y stock, y los pedidos de los clientes. Sale: estado de cada pedido, avisos al dueño y ventas de la semana",
     options: [
-      "Entra: escaneos de QR por stand. Sale: pines ganados y progreso de cada asistente",
-      "Entra: compras registradas por cada emprendedor. Sale: personalizaciones desbloqueadas y ventas por stand",
-      "Entra: el nombre del asistente al registrarse. Sale: su colección y un resumen al final del evento",
+      "Entra: catálogo y pedidos. Sale: pedidos del día y stock que queda",
+      "Entra: pedidos con fecha de entrega. Sale: agenda de entregas por día",
+      "Entra: preguntas de los clientes. Sale: respuestas con el catálogo y las políticas",
     ],
   },
   success: {
-    demo: "Cada stand recibe al menos 30 visitas durante la feria",
+    demo: "Ningún pedido se pierde en un mes y cada cliente sabe en qué estado va el suyo",
     options: [
-      "La mitad de los asistentes desbloquea al menos 5 pines",
-      "Las ventas por stand suben frente a la edición anterior",
-      "Al menos 8 de cada 10 emprendedores quieren repetir la dinámica",
+      "La mitad de los pedidos llega por el catálogo y no por mensajes sueltos",
+      "El dueño responde la mitad de preguntas que antes",
+      "Cero pedidos de productos que ya no había",
     ],
   },
   tester: {
-    demo: "Una emprendedora que vende en la feria y dos amigos que la visitan",
+    demo: "Valeria y dos de sus clientas frecuentes",
     options: [
-      "Un emprendedor que conozco y dos personas que irían al evento",
-      "Mi equipo de la pasantía, haciéndose pasar por asistentes",
-      "La persona que organiza el evento",
+      "El dueño del negocio y dos clientes que ya le compran",
+      "Mi familia, si el negocio es familiar",
+      "Mi equipo de la pasantía, haciéndose pasar por clientes",
     ],
   },
 };
@@ -122,60 +123,66 @@ export const PHASES: Phase[] = [
   { id: "F0", name: "Arranque" },
   { id: "F1", name: "Pensar y definir" },
   { id: "F2", name: "Diseñar" },
-  { id: "F3", name: "Arquitectura" },
-  { id: "F4", name: "Construir y conectar" },
+  { id: "F3", name: "Entender la técnica" },
+  { id: "F4", name: "Construir" },
   { id: "F5", name: "IA en el producto" },
   { id: "F6", name: "Lanzar" },
 ];
 
+// Currículo aprobado en el doc «Orquestador IA 101 · Currículo propuesto» (dic 2026).
 export const MODULES: Module[] = [
-  { id: "00", phase: "F0", title: "El orquestador y el kit gratis", lab: "¿Qué herramienta para qué tarea?", deliverable: "Cuentas creadas y caso elegido", status: "pendiente" },
-  { id: "01", phase: "F0", title: "Claude, ChatGPT y Gemini", lab: "El mismo pedido en las 3 apps, comparado", deliverable: "Mi mapa de herramientas", status: "pendiente" },
-  { id: "02", phase: "F1", title: "Entender el problema", lab: "Clasificador problema / solución / idea", deliverable: "Problem statement y stakeholders", status: "pendiente" },
-  { id: "03", phase: "F1", title: "Value Proposition Canvas y brief", lab: "Canvas interactivo con revisión de encaje", deliverable: "VPC y brief", status: "pendiente" },
-  { id: "04", phase: "F1", title: "Lógica y flujos", lab: "Flujo ejecutable con datos de prueba", deliverable: "Reglas, estados y flujo principal", status: "listo" },
-  { id: "05", phase: "F1", title: "MVP y validación", lab: "MoSCoW arrastrable y generador Gherkin", deliverable: "Alcance, criterios y casos de prueba", status: "pendiente" },
-  { id: "06", phase: "F1", title: "PRD y TRD", lab: "Editor guiado con revisor de requisitos vagos", deliverable: "PRD y TRD", status: "pendiente" },
-  { id: "07", phase: "F2", title: "UX", lab: "Armar un wireframe con bloques", deliverable: "User flows y wireframes", status: "pendiente" },
-  { id: "08", phase: "F2", title: "UI", lab: "Arregla la pantalla “Tu pedido”", deliverable: "Componentes nombrados y pedidos de cambio", status: "pendiente" },
-  { id: "09", phase: "F2", title: "Design bible y generación visual", lab: "Armador de bible y prompts estructurados", deliverable: "Design bible y prompts de piezas", status: "pendiente" },
-  { id: "10", phase: "F3", title: "Fundamentos web", lab: "El viaje de un clic", deliverable: "Mapa cliente–servidor del caso", status: "pendiente" },
-  { id: "11", phase: "F3", title: "Data schemas y pipelines", lab: "Diseñar tablas y correr SQL en el navegador", deliverable: "Schema SQL y diagrama de datos", status: "pendiente" },
-  { id: "12", phase: "F3", title: "System design", lab: "Armar el sistema y simular carga y fallos", deliverable: "Diagrama de arquitectura", status: "pendiente" },
-  { id: "13", phase: "F4", title: "Context engineering", lab: "El mismo pedido con y sin contexto, con puntaje", deliverable: "Prompt de construcción y archivo de contexto", status: "pendiente" },
-  { id: "14", phase: "F4", title: "APIs, webhooks y secretos", lab: "Cliente API simulado y llamada real a Gemini", deliverable: "Mapa de integraciones y claves guardadas", status: "pendiente" },
-  { id: "15", phase: "F4", title: "Automatización con nodos", lab: "Canvas de nodos que ejecuta el JSON", deliverable: "Workflow exportado (n8n o Make)", status: "pendiente" },
-  { id: "16", phase: "F4", title: "Git y GitHub", lab: "Árbol de commits visual", deliverable: "Repositorio con historial limpio", status: "pendiente" },
-  { id: "17", phase: "F4", title: "Deploy", lab: "Publicar en Cloudflare de verdad", deliverable: "URL pública", status: "pendiente" },
-  { id: "18", phase: "F5", title: "Tokens, embeddings y RAG", lab: "Chunking y búsqueda semántica real", deliverable: "Base de conocimiento del caso", status: "pendiente" },
-  { id: "19", phase: "F5", title: "Agentes y loop engineering", lab: "Loop con tools, parada y aprobación humana", deliverable: "Diseño del agente", status: "pendiente" },
-  { id: "20", phase: "F5", title: "Evals, costos y seguridad", lab: "Calculadora de costos y demo de prompt injection", deliverable: "Set de evals y presupuesto", status: "pendiente" },
-  { id: "21", phase: "F6", title: "Campaña y plan de contenido", lab: "Generador de calendario y kit de piezas", deliverable: "Plan de campaña y piezas", status: "pendiente" },
+  { id: "00", phase: "F0", title: "El orquestador y el kit gratis", lab: "Setup paso a paso y comparador gratis vs pago", deliverable: "Cuentas creadas y kit de herramientas", status: "pendiente" },
+  { id: "01", phase: "F0", title: "Cómo funciona una IA", lab: "Ventana de contexto y selector de app, modelo, esfuerzo y función", deliverable: "Mi guía de uso de IA", status: "pendiente" },
+  { id: "02", phase: "F0", title: "Pedirle bien a una IA", lab: "Armador de pedidos con respuesta en Markdown y JSON validada", deliverable: "Plantilla de pedido y un JSON validado", status: "pendiente" },
+  { id: "03", phase: "F0", title: "Lo que puedes construir con IA", lab: "Recorrido por artifacts, canvas, tareas programadas, skills y más, con pruebas cortas", deliverable: "Mis primeras pruebas y la elección de mi caso", status: "pendiente" },
+  { id: "04", phase: "F1", title: "Entender el problema", lab: "Encontrar el problema real, revisar el statement y mapear stakeholders", deliverable: "Problem statement y mapa de stakeholders", status: "pendiente" },
+  { id: "05", phase: "F1", title: "Propuesta de valor y brief", lab: "Value Proposition Canvas con la forma original y revisión de encaje", deliverable: "VPC y brief", status: "pendiente" },
+  { id: "06", phase: "F1", title: "Lógica y flujos", lab: "Flujo del pedido ejecutable con pruebas, cazador de edge cases y Make", deliverable: "Reglas, estados y edge cases", status: "listo" },
+  { id: "07", phase: "F1", title: "MVP, alcance y criterios", lab: "Matriz valor/esfuerzo, MoSCoW justificado y casos Gherkin", deliverable: "Backlog priorizado, alcance v1 y casos de prueba", status: "pendiente" },
+  { id: "08", phase: "F1", title: "PRD", lab: "Editor guiado que marca requisitos vagos", deliverable: "PRD", status: "pendiente" },
+  { id: "09", phase: "F2", title: "UX", lab: "Wireframes bien y mal hechos, y armar los propios con bloques", deliverable: "User flows y wireframes", status: "pendiente" },
+  { id: "10", phase: "F2", title: "UI", lab: "Catálogo interactivo de componentes y pantalla para arreglar", deliverable: "Componentes nombrados y pedidos de cambio", status: "pendiente" },
+  { id: "11", phase: "F2", title: "Guía de Look and Feel", lab: "Moodboard, guía de estilo en JSON y estructuras de prompt", deliverable: "Moodboard, guía en JSON y assets", status: "pendiente" },
+  { id: "12", phase: "F3", title: "Cómo funciona la web", lab: "El viaje de un clic", deliverable: "Mapa cliente–servidor del caso", status: "pendiente" },
+  { id: "13", phase: "F3", title: "Datos", lab: "Diseñar tablas y correr SQL en el navegador", deliverable: "Schema y diagrama de datos", status: "pendiente" },
+  { id: "14", phase: "F3", title: "Arquitectura y TRD", lab: "Armar el sistema y simular carga y fallos", deliverable: "Diagrama de arquitectura y TRD", status: "pendiente" },
+  { id: "15", phase: "F4", title: "Context engineering", lab: "El mismo pedido con y sin contexto, con puntaje", deliverable: "Archivo de contexto y lista de tareas", status: "pendiente" },
+  { id: "16", phase: "F4", title: "Git y GitHub", lab: "Árbol de commits visual", deliverable: "Repositorio del caso", status: "pendiente" },
+  { id: "17", phase: "F4", title: "Construir con IA", lab: "Ciclo pedir, correr, revisar y corregir", deliverable: "Pantallas funcionando", status: "pendiente" },
+  { id: "18", phase: "F4", title: "Probar y depurar", lab: "Errores reales que se leen y se arreglan", deliverable: "Casos de prueba pasados o reportados", status: "pendiente" },
+  { id: "19", phase: "F4", title: "APIs, webhooks y secretos", lab: "Cliente API simulado y llamada real a Gemini", deliverable: "Mapa de integraciones", status: "pendiente" },
+  { id: "20", phase: "F4", title: "Automatización con nodos", lab: "Canvas de nodos que ejecuta el flujo", deliverable: "Avisos de pedido y stock funcionando", status: "pendiente" },
+  { id: "21", phase: "F4", title: "Deploy", lab: "Publicar en Cloudflare de verdad", deliverable: "URL pública", status: "pendiente" },
+  { id: "22", phase: "F5", title: "RAG", lab: "Chunking y búsqueda semántica real", deliverable: "Asistente que responde con el catálogo", status: "pendiente" },
+  { id: "23", phase: "F5", title: "Agentes y loops", lab: "Loop con tools, parada y aprobación humana", deliverable: "Agente del resumen semanal", status: "pendiente" },
+  { id: "24", phase: "F5", title: "Evals, costos y seguridad", lab: "Evals, calculadora de costos y demo de prompt injection", deliverable: "Evals del asistente y presupuesto", status: "pendiente" },
+  { id: "25", phase: "F6", title: "Campaña y plan de contenido", lab: "Generador de calendario y kit de piezas", deliverable: "Plan de campaña y piezas", status: "pendiente" },
+  { id: "26", phase: "F6", title: "Medir e iterar", lab: "Tablero con datos que se interpreta", deliverable: "Reporte y backlog de la versión 2", status: "pendiente" },
 ];
 
 export const CASES: CaseTemplate[] = [
-  { id: "A", name: "Web app de evento", template: "Pasaporte coleccionable: visitar o comprar desbloquea algo", choices: "El evento, qué se colecciona y qué se desbloquea", example: "Chaqueta de jean que se decora con pines; cada compra desbloquea una personalización", open: true, canvas: CASE_A_CANVAS, brief: CASE_A_BRIEF },
-  { id: "C", name: "Landing + automatización", template: "Lanzar algo propio y dar seguimiento a cada interesado", choices: "Qué lanza y por dónde da seguimiento (correo o Telegram)", example: "Landing de un taller de fotografía con lista de espera", open: false },
-  { id: "B", name: "Website de negocio", template: "Sitio de un negocio real, propio o de alguien cercano", choices: "El negocio y el rubro: catálogo, historia, contacto", example: "Tienda de ropa local", open: false },
-  { id: "D", name: "Automatización personal", template: "Quitarse una tarea repetida de la vida diaria", choices: "Gastos, hábitos o estudio, pagos y recordatorios, organizador de clases", example: "Gastos por Telegram → hoja → resumen semanal", open: false },
-  { id: "E", name: "Asistente IA de ideas y tareas", template: "Un segundo cerebro personal", choices: "Sus proyectos como categorías, el canal (texto o voz) y la revisión semanal", example: "Captura por Telegram, clasifica por proyecto y propone tareas", open: false },
+  { id: "A", name: "Mi emprendimiento", template: "Catálogo, pedidos y seguimiento para un negocio pequeño", choices: "El negocio, si vende con stock o por encargo, cómo cobra y cómo entrega", example: "Repostería por encargo que hoy recibe los pedidos por WhatsApp", open: true, canvas: CASE_A_CANVAS, brief: CASE_A_BRIEF },
+  { id: "B", name: "Copiloto de estudio", template: "Materias, apuntes y entregas con un asistente que responde con tus apuntes", choices: "La materia o curso, cómo captura apuntes y cómo quiere practicar", example: "Una materia de la universidad con quizzes generados de los apuntes", open: false },
+  { id: "C", name: "Mi club o comunidad", template: "Actividades, asistencia y recursos de un grupo", choices: "El grupo, sus actividades y cómo deciden", example: "Club de lectura con votación del próximo libro", open: false },
+  { id: "D", name: "Organizador de mi semana", template: "Tareas, hábitos y metas con un resumen diario", choices: "Qué organiza y por dónde recibe el resumen", example: "Resumen diario por Telegram con las tareas del día", open: false },
+  { id: "E", name: "Pasaporte de evento", template: "Visitar o comprar desbloquea algo", choices: "El evento, qué se colecciona y qué se desbloquea", example: "Chaqueta de jean que se decora con pines en una feria", open: false },
   { id: "F", name: "Agente de contenido", template: "Contenido mensual para una marca real", choices: "La marca, su tono y sus canales", example: "Emprendimiento de café con calendario de 4 semanas", open: false },
 ];
 
 // Lienzo de personalización: 5 preguntas que alimentan todo el expediente.
 // hint = cómo personalizar la respuesta; why = para qué sirve en el resto del curso.
 export const CANVAS_QUESTIONS = [
-  { key: "who", label: "¿Para quién es?", hint: "Piensa en un evento o negocio que conozcas de verdad y en las personas que lo usarían.", why: "Define a quién le hablas en el brief, el diseño y la campaña." },
-  { key: "problem", label: "¿Qué problema le resuelve hoy?", hint: "Escribe lo que pasa hoy sin tu app, como lo diría esa persona. Evita describir la solución.", why: "Es la base del problem statement del módulo 02." },
-  { key: "data", label: "¿Qué datos maneja?", hint: "Separa lo que entra (lo que alguien registra) de lo que sale (lo que la app muestra o calcula).", why: "Se convierte en tu schema de base de datos en el módulo 11." },
-  { key: "success", label: "¿Cómo sabrá que funcionó?", hint: "Un número o un cambio que se pueda ver el día del evento.", why: "Será tu criterio de éxito del MVP en el módulo 05." },
+  { key: "who", label: "¿Para quién es?", hint: "Piensa en un negocio que conozcas de verdad: tuyo, de tu familia o de alguien cercano, y en sus clientes.", why: "Define a quién le hablas en el brief, el diseño y la campaña." },
+  { key: "problem", label: "¿Qué problema le resuelve hoy?", hint: "Escribe lo que pasa hoy sin tu app, como lo diría el dueño. Evita describir la solución.", why: "Es la base del problem statement del módulo 04." },
+  { key: "data", label: "¿Qué datos maneja?", hint: "Separa lo que entra (lo que alguien registra) de lo que sale (lo que la app muestra o calcula).", why: "Se convierte en tu schema de base de datos en el módulo 13." },
+  { key: "success", label: "¿Cómo sabrá que funcionó?", hint: "Un número o un cambio que se pueda ver en el primer mes.", why: "Será tu criterio de éxito del MVP en el módulo 07." },
   { key: "tester", label: "¿Quién lo va a probar antes del demo day?", hint: "Solo nombres o roles: alguien a quien puedas escribirle esta semana.", why: "Sin alguien que lo pruebe, el demo day es una suposición." },
 ] as const;
 
 export type CanvasKey = (typeof CANVAS_QUESTIONS)[number]["key"];
 export type Personalization = Partial<Record<CanvasKey, string>>;
 
-export const MODULE_STEPS = ["Concepto", "Ejercicios", "Lab", "Aplicar al caso", "Check"] as const;
+export const MODULE_STEPS = ["Concepto", "Ejemplos", "Lab", "Refuerzo", "Aplicar al caso"] as const;
 
 export const isModuleId = (id: string) => MODULES.some((m) => m.id === id);
 export const isCaseId = (id: string): id is CaseId => CASES.some((c) => c.id === id);

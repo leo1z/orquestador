@@ -45,7 +45,7 @@ Que una persona sin experiencia técnica termine un proyecto real, personalizado
 | RF-01 | Al abrir la academia se crea un usuario anónimo y su progreso se guarda sin registrarse | 0 |
 | RF-02 | La persona elige un caso abierto y responde (o deja pendientes) las 5 preguntas del lienzo | 0 |
 | RF-03 | El mapa muestra las 7 fases, la fase actual y el siguiente módulo | 0 |
-| RF-04 | Cada módulo muestra 5 pasos; avanzar guarda el paso; el check completa el módulo | 0 |
+| RF-04 | Cada módulo muestra 5 pasos (Concepto, Ejemplos, Lab, Refuerzo, Aplicar al caso); avanzar guarda el paso; guardar el entregable completa el módulo | 0 |
 | RF-05 | El expediente lista los 22 entregables con estado (listo, en curso, pendiente) y versión | 0 |
 | RF-06 | Cada lab cumple el estándar de `docs/labs.md` | 1+ |
 | RF-07 | El entregable de cada módulo se edita, guarda con versión y exporta en Markdown | 1 |

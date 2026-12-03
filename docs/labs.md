@@ -35,14 +35,14 @@ Estructura de pantalla: objeto visual a la izquierda o al centro; a su lado el c
 
 ## Fichas
 
-### Módulo 04 · Lógica y flujos (construido, `src/modules/m04/`)
-- Objetivo: convertir una idea en reglas que una máquina pueda seguir, incluido qué pasa cuando algo sale mal.
-- Concepto: la frase "Cuando [trigger], si [condición], entonces [acción]; si no, [otra acción]" y 6 términos que se abren con un ejemplo del pasaporte: Trigger, Condition (IF), ELSE, Action, State, Edge case.
-- Ejercicios (feedback inmediato, se puede reintentar): clasificar trigger/condición/acción con ejemplos de correo y facturas · encontrar el edge case de "cuando alguien paga, enviar recibo" · ordenar el flujo de préstamo de libros · completar el ELSE de un taller con cupos.
-- Lab: el flujo del QR arranca roto (solo "Otorgar pin", sin condiciones, compra sin acción). Constructor pieza → qué cambiar → valor, que escribe la instrucción en palabras. Piezas: condiciones (¿hay conexión?, ¿el código es del evento?, ¿primera vez en este stand?) con su ELSE, acción final y regla de compra. Pseudocódigo visible. 5 pruebas con datos (primera vez, mismo stand, QR de otro evento, sin señal, compra) que marcan el recorrido en el flujo y muestran lo que ve la persona y por qué falla. El orden importa: revisar el código sin revisar antes la conexión deja la app cargando.
-- Retos (7, se marcan solos): QR falso no da pin · doble escaneo no da doble pin · sin señal no se pierde · comprar desbloquea personalización · ninguna condición en silencio · la acción actualiza el progreso · las 5 pruebas pasan. Deshacer, reiniciar e historial de instrucciones; el estado se guarda en `lab_states`.
-- Aplicar al caso: toma el flujo final del lab y el lienzo; la persona escribe qué desbloquea una compra, elige estados y al menos 3 edge cases (o los suyos). Entregable en Markdown: guardar en expediente, descargar y copiar.
-- Check: 4 preguntas, 3 correctas habilitan "Completar módulo".
-- Personajes: `lupa` (concepto, ejercicios, lab) con la pista "Cada IF necesita su ELSE"; `estrellado` reemplaza a `lupa` en el lab cuando una prueba falla; `pensativo` en aplicar; `capa` al completar.
+### Módulo 06 · Lógica y flujos (construido, `src/modules/m06/`)
+- Objetivo: convertir una idea en reglas que una máquina pueda seguir, pensando en nodos, incluido qué pasa cuando algo sale mal.
+- Concepto: la frase "Cuando [trigger], si [condición], entonces [acción]; si no, [otra acción]", qué son los nodos, y 9 términos que se abren con un ejemplo de la tienda: Trigger, Condition (IF), ELSE, Router, Action, Loop, Error handler, State, Edge case.
+- Ejemplos: 3 pares bien/mal hecho que se eligen antes de ver la explicación (una regla, el orden de las condiciones, la lista de edge cases) y las 6 preguntas fijas para encontrar edge cases.
+- Lab (resolver): el flujo "el cliente confirma su pedido" arranca aceptando todo. Constructor pieza → qué cambiar → valor que escribe la instrucción; condiciones (¿hay conexión?, ¿hay stock?, ¿la fecha deja 48 horas?, ¿es la primera vez que llega?) con su ELSE, acción final y regla de pago (24 horas sin pago). Pseudocódigo visible. 6 pruebas con datos que marcan el recorrido. El orden importa: revisar stock o duplicados sin revisar antes la conexión deja la app cargando. 8 retos que se marcan solos; deshacer, reiniciar e historial; estado en `lab_states`.
+- Refuerzo: clasificar trigger/condición/acción, cazador de edge cases (las 6 preguntas sobre el flujo de registrar un pago) y check de 4 preguntas (3 correctas).
+- Aplicar al caso: toma el flujo del lab y el lienzo; la persona define el tiempo mínimo de su negocio, los estados del pedido y al menos 3 edge cases. Markdown: guardar, descargar y copiar. Completar el módulo pide el entregable guardado.
+- Pendiente: la parte en Make (el mismo flujo con router y filtros y datos de prueba), después de verificar el plan gratis vigente.
+- Personajes: `lupa` (concepto, ejemplos, refuerzo y lab), `estrellado` en el lab cuando una prueba falla, `pensativo` en aplicar, `capa` al completar.
 
-Las demás fichas se escriben al empezar cada módulo. El contenido base de 02 a 05 y 13 viene del OPSA AI Lab (Problem Solving Studio y Case Studio).
+Las demás fichas se escriben al empezar cada módulo. El contenido base de 04 a 07 y 15 viene del OPSA AI Lab (Problem Solving Studio y Case Studio).

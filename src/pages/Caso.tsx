@@ -41,7 +41,7 @@ export function Caso({ me, onSaved }: { me: Me; onSaved: () => void }) {
   return (
     <div className="mx-auto grid max-w-5xl gap-8">
       <div>
-        <p className="eyebrow text-violet-text">Módulo 00 · elegir caso</p>
+        <p className="eyebrow text-violet-text">Módulo 03 · elegir caso</p>
         <h1 className="mt-3 font-display text-4xl font-bold tracking-tight">Elige tu caso y hazlo tuyo</h1>
       </div>
 
@@ -90,7 +90,7 @@ export function Caso({ me, onSaved }: { me: Me; onSaved: () => void }) {
         {guide && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-panel-sunk p-4">
             <p className="m-0 max-w-xl text-sm">
-              Elige una sugerencia en cada pregunta y ajústala a tu evento, o empieza con el ejemplo completo y cámbialo.
+              Elige una sugerencia en cada pregunta y ajústala a tu negocio, o empieza con el ejemplo completo y cámbialo.
             </p>
             <button type="button" onClick={fillWithDemo} className={`${btnSecondary} !border-[#b9b2a3] !text-panel-ink`}>
               Usar el ejemplo de referencia
@@ -155,7 +155,7 @@ export function Caso({ me, onSaved }: { me: Me; onSaved: () => void }) {
       </section>
 
       <Guide character="pensativo" alt="Astronauta de Antimateria pensando">
-        Usar el ejemplo está bien para arrancar. Antes del demo day cambia al menos el evento y quién lo prueba por algo tuyo.
+        Usar el ejemplo está bien para arrancar. Antes del demo day cambia al menos el negocio y quién lo prueba por algo tuyo.
       </Guide>
     </div>
   );

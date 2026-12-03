@@ -141,7 +141,7 @@ function CustomStep({
           {last && completed && (
             <div className="grid grid-cols-[96px_1fr] items-center gap-4">
               <img src="/characters/capa.webp" alt="Astronauta de Antimateria con capa" className="h-28 w-full object-contain" />
-              <p className="m-0 font-display text-lg font-bold">Módulo completado. Tu flujo quedó en el expediente.</p>
+              <p className="m-0 font-display text-lg font-bold">Módulo completado. Tu entregable quedó en el expediente.</p>
             </div>
           )}
           <div className="flex flex-wrap gap-3">

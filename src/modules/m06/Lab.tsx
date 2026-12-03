@@ -2,19 +2,19 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../lib/api";
 import type { StepProps } from "../types";
 import {
-  CHALLENGES, CHECKS, INITIAL_FLOW, MAIN_ACTIONS, NO_ACTIONS, PURCHASE_ACTIONS, SCENARIOS,
+  CHALLENGES, CHECKS, INITIAL_FLOW, MAIN_ACTIONS, NO_ACTIONS, PAYMENT_ACTIONS, SCENARIOS,
   newConditionId, pseudocode, runAll,
-  type CheckId, type Flow, type MainAction, type NoAction, type PurchaseAction, type Result,
+  type CheckId, type Flow, type MainAction, type NoAction, type PaymentAction, type Result,
 } from "./flow";
 
-type Piece = string; // id de condición | "action" | "purchase" | "add"
+type Piece = string; // id de condición | "action" | "payment" | "add"
 interface Option { value: string; label: string; current?: boolean }
 interface HistoryItem { text: string; prev: Flow }
 interface SavedState { flow: Flow; history: HistoryItem[]; passed: number }
 
 const btn = "min-h-11 rounded-full px-4 text-sm";
 
-export function Lab04({ onReady }: StepProps) {
+export function Lab06({ onReady }: StepProps) {
   const [flow, setFlow] = useState<Flow>(INITIAL_FLOW);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [results, setResults] = useState<Result[] | null>(null);
@@ -28,9 +28,11 @@ export function Lab04({ onReady }: StepProps) {
   const saveTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    api.getLab<SavedState>("04").then(
+    api.getLab<SavedState>("06").then(
       ({ state }) => {
-        if (state?.flow) {
+        // Ignora estados guardados con otra forma (por ejemplo, de una versión anterior del lab).
+        const valid = state?.flow && "payment" in state.flow && state.flow.conditions.every((c) => c.check in CHECKS && c.onNo in NO_ACTIONS);
+        if (valid && state) {
           setFlow(state.flow);
           setHistory(state.history ?? []);
         }
@@ -43,7 +45,7 @@ export function Lab04({ onReady }: StepProps) {
   function persist(next: Flow, hist: HistoryItem[], passed: number) {
     window.clearTimeout(saveTimer.current);
     saveTimer.current = window.setTimeout(() => {
-      api.saveLab("04", { flow: next, history: hist.slice(-40), passed }).catch(() => undefined);
+      api.saveLab("06", { flow: next, history: hist.slice(-40), passed }).catch(() => undefined);
     }, 500);
   }
 
@@ -56,7 +58,7 @@ export function Lab04({ onReady }: StepProps) {
     if (!piece) return [];
     if (piece === "add") return [{ value: "check", label: "Qué revisa" }];
     if (piece === "action") return [{ value: "do", label: "Qué hace" }];
-    if (piece === "purchase") return [{ value: "unlock", label: "Qué desbloquea" }];
+    if (piece === "payment") return [{ value: "pay", label: "Qué hace" }];
     const i = conditionIndex(piece);
     const list: Option[] = [
       { value: "check", label: "Qué revisa" },
@@ -80,7 +82,7 @@ export function Lab04({ onReady }: StepProps) {
     }
     if (prop === "onNo") return (Object.keys(NO_ACTIONS) as NoAction[]).map((k) => ({ value: k, label: NO_ACTIONS[k].label, current: cond?.onNo === k }));
     if (prop === "do") return (Object.keys(MAIN_ACTIONS) as MainAction[]).map((k) => ({ value: k, label: MAIN_ACTIONS[k], current: flow.action === k }));
-    if (prop === "unlock") return (Object.keys(PURCHASE_ACTIONS) as PurchaseAction[]).map((k) => ({ value: k, label: PURCHASE_ACTIONS[k], current: flow.purchase === k }));
+    if (prop === "pay") return (Object.keys(PAYMENT_ACTIONS) as PaymentAction[]).map((k) => ({ value: k, label: PAYMENT_ACTIONS[k], current: flow.payment === k }));
     if (prop === "move") {
       const i = conditionIndex(piece);
       const list: Option[] = [];
@@ -95,7 +97,7 @@ export function Lab04({ onReady }: StepProps) {
   function pieceName(p: Piece): string {
     if (p === "add") return "Nueva condición";
     if (p === "action") return "Acción final";
-    if (p === "purchase") return "Regla de compra";
+    if (p === "payment") return "Regla de pago";
     const i = conditionIndex(p);
     return `Condición ${i + 1}`;
   }
@@ -106,7 +108,7 @@ export function Lab04({ onReady }: StepProps) {
     const cond = flow.conditions.find((c) => c.id === piece);
     if (piece === "add") return `Agrega una condición antes de la acción: «${CHECKS[value as CheckId].question}». Por ahora su rama ELSE no hace nada.`;
     if (piece === "action") return `En la acción final, cambia «${MAIN_ACTIONS[flow.action]}» por «${MAIN_ACTIONS[value as MainAction]}».`;
-    if (piece === "purchase") return `Cuando el emprendedor registre una compra, cambia «${PURCHASE_ACTIONS[flow.purchase]}» por «${PURCHASE_ACTIONS[value as PurchaseAction]}».`;
+    if (piece === "payment") return `Cuando un pedido cumpla 24 horas sin pago, cambia «${PAYMENT_ACTIONS[flow.payment]}» por «${PAYMENT_ACTIONS[value as PaymentAction]}».`;
     if (!cond) return null;
     const n = conditionIndex(piece) + 1;
     if (prop === "check") return `En la condición ${n}, cambia la pregunta «${CHECKS[cond.check].question}» por «${CHECKS[value as CheckId].question}».`;
@@ -122,7 +124,7 @@ export function Lab04({ onReady }: StepProps) {
     const next: Flow = { ...flow, conditions: flow.conditions.map((c) => ({ ...c })) };
     if (piece === "add") next.conditions.push({ id: newConditionId(), check: value as CheckId, onNo: "nada" });
     else if (piece === "action") next.action = value as MainAction;
-    else if (piece === "purchase") next.purchase = value as PurchaseAction;
+    else if (piece === "payment") next.payment = value as PaymentAction;
     else {
       const i = conditionIndex(piece);
       if (prop === "check") next.conditions[i].check = value as CheckId;
@@ -178,7 +180,7 @@ export function Lab04({ onReady }: StepProps) {
 
   function choosePiece(p: Piece) {
     setPiece(p);
-    setProp(p === "add" ? "check" : p === "action" ? "do" : p === "purchase" ? "unlock" : null);
+    setProp(p === "add" ? "check" : p === "action" ? "do" : p === "payment" ? "pay" : null);
     setValue(null);
   }
 
@@ -193,15 +195,15 @@ export function Lab04({ onReady }: StepProps) {
   return (
     <div className="grid gap-6 text-panel-ink">
       <p className="m-0 max-w-3xl">
-        Este es el flujo de tu pasaporte cuando alguien escanea el QR de un stand. Así como está, entrega pines a cualquiera.
-        Arréglalo eligiendo piezas en el constructor y ejecuta las pruebas hasta que las 5 pasen.
+        Este es el flujo de la tienda cuando un cliente confirma su pedido. Así como está, acepta cualquier pedido: sin stock,
+        para mañana o repetido. Arréglalo eligiendo piezas en el constructor y ejecuta las pruebas hasta que las 6 pasen.
       </p>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         {/* Objeto visual: el flujo */}
         <section aria-label="Flujo" className="grid content-start gap-3 rounded-[22px] bg-panel-sunk p-5">
           <FlowNode label="TRIGGER" active={onPath("trigger")} onClick={() => setScenario(null)}>
-            El asistente escanea el QR de un stand
+            El cliente confirma su pedido
           </FlowNode>
           {flow.conditions.map((c, i) => {
             const isNo = selected?.noAt === c.id;
@@ -240,11 +242,11 @@ export function Lab04({ onReady }: StepProps) {
           </FlowNode>
 
           <div className="mt-3 border-t border-[#d6cfc0] pt-4" />
-          <FlowNode label="TRIGGER" active={onPath("purchase-trigger")}>
-            El emprendedor registra una compra
+          <FlowNode label="TRIGGER" active={onPath("payment-trigger")}>
+            Un pedido cumple 24 horas sin pago
           </FlowNode>
-          <FlowNode label="ACTION" active={onPath("purchase")} picked={piece === "purchase"} onClick={() => choosePiece("purchase")}>
-            {flow.purchase === "nada" ? <span className="font-bold text-coral-ink">Nada (falta definir)</span> : PURCHASE_ACTIONS[flow.purchase]}
+          <FlowNode label="ACTION" active={onPath("payment")} picked={piece === "payment"} onClick={() => choosePiece("payment")}>
+            {flow.payment === "nada" ? <span className="font-bold text-coral-ink">Nada (falta definir)</span> : PAYMENT_ACTIONS[flow.payment]}
           </FlowNode>
 
           <details className="mt-2">
@@ -262,7 +264,7 @@ export function Lab04({ onReady }: StepProps) {
               ))}
               <Chip pressed={piece === "add"} onClick={() => choosePiece("add")}>+ Nueva condición</Chip>
               <Chip pressed={piece === "action"} onClick={() => choosePiece("action")}>Acción final</Chip>
-              <Chip pressed={piece === "purchase"} onClick={() => choosePiece("purchase")}>Regla de compra</Chip>
+              <Chip pressed={piece === "payment"} onClick={() => choosePiece("payment")}>Regla de pago</Chip>
             </div>
           </Step>
           <Step n={2} title="¿Qué quieres cambiar?">
@@ -319,7 +321,7 @@ export function Lab04({ onReady }: StepProps) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 id="pruebas" className="m-0 font-display text-lg font-bold">Pruebas con datos</h3>
           <button type="button" onClick={run} disabled={running} className={`${btn} bg-violet font-bold text-on-violet disabled:opacity-60`}>
-            {running ? "Ejecutando…" : results ? "Volver a ejecutar" : "Ejecutar las 5 pruebas"}
+            {running ? "Ejecutando…" : results ? "Volver a ejecutar" : "Ejecutar las 6 pruebas"}
           </button>
         </div>
         {stale && <p className="m-0 text-sm font-bold text-coral-ink">Cambiaste el flujo: vuelve a ejecutar para ver los resultados nuevos.</p>}
@@ -356,7 +358,7 @@ export function Lab04({ onReady }: StepProps) {
                   className="h-28 w-full object-contain"
                 />
                 <div className="grid gap-2 text-sm">
-                  <p className="eyebrow m-0 text-panel-muted">Lo que ve la persona</p>
+                  <p className="eyebrow m-0 text-panel-muted">Lo que ve el cliente</p>
                   <p className="m-0 font-display text-base font-bold">{selected.sees}</p>
                   <p className={`m-0 ${selected.pass ? "" : "text-coral-ink"}`}>{selected.why}</p>
                   <p className="m-0 text-xs text-panel-muted">El recorrido está marcado en el flujo.</p>
@@ -365,10 +367,10 @@ export function Lab04({ onReady }: StepProps) {
             ) : (
               <div className="grid grid-cols-[96px_1fr] items-center gap-4 rounded-[14px] bg-panel p-4">
                 <img src="/characters/lupa.webp" alt="Astronauta de Antimateria con una lupa" className="h-28 w-full object-contain" />
-                <p className="m-0 font-display text-base">Cada IF necesita su ELSE. ¿Qué pasa si el QR ya fue usado? Ejecuta las pruebas y míralo.</p>
+                <p className="m-0 font-display text-base">Cada IF necesita su ELSE. ¿Qué pasa si el cliente toca «Confirmar» dos veces? Ejecuta las pruebas y míralo.</p>
               </div>
             )}
-            {allDone && <p className="m-0 rounded-[14px] bg-violet p-3 text-sm font-bold text-on-violet">Las 5 pruebas pasan. Tu flujo responde en todos los casos.</p>}
+            {allDone && <p className="m-0 rounded-[14px] bg-violet p-3 text-sm font-bold text-on-violet">Las 6 pruebas pasan. Tu flujo responde en todos los casos.</p>}
             {failed && <p className="m-0 text-sm text-panel-muted">{passedCount} de {SCENARIOS.length} pruebas pasan.</p>}
           </div>
         </div>

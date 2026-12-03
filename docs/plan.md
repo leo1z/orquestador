@@ -18,35 +18,37 @@ Al elegir caso, la persona responde el lienzo de 5 preguntas: para quién es, qu
 
 | Caso | Plantilla | Ejemplo de referencia | Orden |
 | --- | --- | --- | --- |
-| A · Web app de evento | Pasaporte coleccionable: visitar o comprar desbloquea algo | Chaqueta de jean con pines; cada compra desbloquea una personalización | 1 · piloto |
-| C · Landing + automatización | Lanzar algo propio y dar seguimiento a cada interesado | Taller de fotografía con lista de espera | 2 |
-| B · Website de negocio | Sitio de un negocio real | Tienda de ropa local | 3 |
-| D · Automatización personal | Quitarse una tarea repetida | Gastos por Telegram → hoja → resumen semanal | 4 |
-| E · Asistente IA de ideas y tareas | Segundo cerebro personal | Captura por Telegram y propone tareas | 5 |
+| A · Mi emprendimiento | Catálogo, pedidos y seguimiento para un negocio pequeño | Repostería por encargo que hoy recibe pedidos por WhatsApp | 1 · piloto |
+| B · Copiloto de estudio | Materias, apuntes y entregas con asistente sobre tus apuntes | Una materia de la universidad | 2 |
+| C · Mi club o comunidad | Actividades, asistencia y recursos de un grupo | Club de lectura | 3 |
+| D · Organizador de mi semana | Tareas, hábitos y metas con resumen diario | Resumen por Telegram | 4 |
+| E · Pasaporte de evento | Visitar o comprar desbloquea algo | Chaqueta de jean con pines | 5 |
 | F · Agente de contenido | Contenido mensual para una marca real | Café con calendario de 4 semanas | 6 |
+
+El piloto cambió en diciembre de 2026: un caso útil para la vida real de la persona (trabajo, negocio, estudio o hobby) que toca todos los módulos. WhatsApp se usa con enlaces `wa.me`, sin API; los avisos al dueño van por Telegram o correo.
 
 ## Módulos
 
-22 módulos en 7 fases; la lista completa con lab y entregable está en `shared/content.ts`.
+27 módulos en 7 fases; el detalle aprobado vive en el doc «Currículo propuesto» y la lista en `shared/content.ts`. Cada módulo tiene 5 pasos: Concepto, Ejemplos, Lab, Refuerzo y Aplicar al caso.
 
-- **F0 Arranque:** 00 El orquestador y el kit gratis · 01 Claude, ChatGPT y Gemini
-- **F1 Pensar y definir:** 02 Entender el problema · 03 VPC y brief · 04 Lógica y flujos · 05 MVP y validación · 06 PRD y TRD
-- **F2 Diseñar:** 07 UX · 08 UI (UI 101) · 09 Design bible y generación visual
-- **F3 Arquitectura:** 10 Fundamentos web · 11 Data schemas y pipelines · 12 System design
-- **F4 Construir y conectar:** 13 Context engineering · 14 APIs, webhooks y secretos · 15 Automatización con nodos · 16 Git y GitHub · 17 Deploy
-- **F5 IA en el producto:** 18 Tokens, embeddings y RAG · 19 Agentes y loop engineering · 20 Evals, costos y seguridad
-- **F6 Lanzar:** 21 Campaña y plan de contenido
+- **F0 Arranque (configurar y experimentar):** 00 El orquestador y el kit gratis · 01 Cómo funciona una IA · 02 Pedirle bien a una IA · 03 Lo que puedes construir con IA
+- **F1 Pensar y definir:** 04 Entender el problema · 05 Propuesta de valor y brief · 06 Lógica y flujos · 07 MVP, alcance y criterios · 08 PRD
+- **F2 Diseñar:** 09 UX · 10 UI · 11 Guía de Look and Feel
+- **F3 Entender la técnica:** 12 Cómo funciona la web · 13 Datos · 14 Arquitectura y TRD
+- **F4 Construir:** 15 Context engineering · 16 Git y GitHub · 17 Construir con IA · 18 Probar y depurar · 19 APIs, webhooks y secretos · 20 Automatización con nodos · 21 Deploy
+- **F5 IA en el producto:** 22 RAG · 23 Agentes y loops · 24 Evals, costos y seguridad
+- **F6 Lanzar:** 25 Campaña y plan de contenido · 26 Medir e iterar
 
 ## Roadmap
 
 | Etapa | Alcance | Gate para avanzar |
 | --- | --- | --- |
 | 0 · Fundaciones | PRD, TRD, design system, base desplegada con sesión, caso y expediente | Desplegado en workers.dev y probado en celular |
-| 1 · Pensar y definir | Módulos 00–06 con el caso A, portando el OPSA AI Lab y el kit de herramientas | 1 o 2 pasantes completan 00–06 sin ayuda |
-| 2 · Diseñar | Módulos 07–09 | — |
-| 3 · Arquitectura y construir | Módulos 10–17 | — |
-| 4 · IA y lanzar | Módulos 18–21, Project Studio, panel de instructor, correo con código y cohortes | El caso A llega de 00 a 21 a una URL desplegada y su campaña |
-| 5 · Abrir casos | C, B, D, E y F, uno a la vez | — |
+| 1 · Arranque y pensar | Módulos 00–08 con el caso A, portando el OPSA AI Lab y el kit de herramientas | 1 o 2 pasantes completan 00–08 sin ayuda |
+| 2 · Diseñar | Módulos 09–11 | — |
+| 3 · Técnica y construir | Módulos 12–21 | — |
+| 4 · IA y lanzar | Módulos 22–26, Project Studio, panel de instructor, correo con código y cohortes | El caso A llega de 00 a 26 a una URL desplegada y su campaña |
+| 5 · Abrir casos | B, C, D, E y F, uno a la vez | — |
 
 ## Referencias
 

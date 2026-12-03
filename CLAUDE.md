@@ -2,13 +2,14 @@
 
 Academia web, en español, que enseña a personas sin experiencia técnica a **orquestar herramientas de IA, desarrollo y UX/UI** para automatizar procesos, construir productos digitales, desplegarlos y lanzarlos. Marca: **Antimateria** (de Leo Borjas). Dueño del producto: Leo.
 
-La persona elige un **caso** (plantilla que personaliza con algo real), lo lleva por **22 módulos en 7 fases** y termina con un proyecto desplegado y su campaña. Todo debe poder hacerse con cuentas gratuitas.
+La persona elige un **caso** (plantilla que personaliza con algo real), lo lleva por **27 módulos en 7 fases** y termina con un proyecto desplegado y su campaña. Todo debe poder hacerse con cuentas gratuitas.
 
 ## Lee antes de trabajar
 
 | Documento | Para qué |
 | --- | --- |
 | `docs/plan.md` | Qué queremos lograr, casos, módulos, roadmap y decisiones |
+| Doc «Currículo propuesto» (https://claude.ai/artifact/XhcKaiMUnUt51UqAmwpD7Q) | Currículo aprobado: orden, detalle de cada módulo y caso piloto |
 | `docs/PRD.md` | Requisitos del producto (qué y por qué) |
 | `docs/TRD.md` | Requisitos técnicos (cómo): stack, datos, API, seguridad |
 | `docs/diseno.md` | Sistema de diseño Órbita, reglas anti relleno y personajes |
@@ -35,8 +36,8 @@ npm run deploy             # build + wrangler deploy (la D1 remota ya existe y t
 
 ## Cómo trabajamos
 
-1. **Un módulo a la vez, siempre con el caso A** (piloto: pasaporte de evento, chaqueta de jean con pines). Los otros casos se abren cuando el caso A recorre los 22 módulos.
-2. Cada módulo tiene 5 pasos: **Concepto, Ejercicios, Lab, Aplicar al caso, Check**. Antes de programar uno, escribe su ficha en `docs/labs.md`.
+1. **Un módulo a la vez, siempre con el caso A** (piloto: Mi emprendimiento, catálogo y pedidos de un negocio pequeño; ejemplo: repostería por encargo). Los otros casos se abren cuando el caso A recorre los 27 módulos. La F0 (00 a 03) es para configurar y experimentar con IA; el proyecto arranca en la F1.
+2. Cada módulo tiene 5 pasos: **Concepto, Ejemplos (bien vs mal hecho), Lab (experimentar o resolver), Refuerzo (ejercicios y check), Aplicar al caso**. Todo lo que se pueda hacer interactivo, se hace. Antes de programar uno, escribe su ficha en `docs/labs.md`.
 3. **Definición de terminado de un módulo:** los 5 pasos funcionan en celular y computadora; el entregable se guarda en el expediente y se exporta en Markdown; una persona sin experiencia lo completa sin ayuda en menos de 90 minutos; todo lo obligatorio funciona con cuentas gratis; el instructor ve el avance.
 4. Agregar un caso = solo contenido en `shared/content.ts` (`brief` con la explicación, `canvas` con ejemplo y sugerencias del lienzo, datos de ejemplo y plantillas), no código nuevo de plataforma.
 5. Commits pequeños, en español, con `npm run build` en verde.
@@ -52,4 +53,4 @@ npm run deploy             # build + wrangler deploy (la D1 remota ya existe y t
 
 ## Estado actual
 
-**Etapa 0 (fundaciones)** en curso: base desplegable con sesión anónima por cookie, selector de caso con lienzo de 5 preguntas, mapa de fases, estructura de módulo con sus 5 pasos y expediente. Lo siguiente es la Etapa 1: módulos 00 a 06 con el caso A, portando el contenido del OPSA AI Lab (ver `docs/plan.md`).
+**Etapa 0 (fundaciones)** en curso: base desplegable con sesión anónima por cookie, selector de caso con lienzo de 5 preguntas, mapa de fases, estructura de módulo con sus 5 pasos y expediente. Módulo 06 (Lógica y flujos) construido con el caso A. Siguiente: módulos 00 a 03 (F0), luego 04 a 08 (ver el doc del currículo).

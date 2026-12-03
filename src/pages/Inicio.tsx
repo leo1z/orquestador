@@ -21,7 +21,7 @@ export function Inicio({ me }: { me: Me }) {
           <p className="mt-4 max-w-xl text-ink-muted">
             {caso
               ? `Llevas ${me.deliverables.length} de ${MODULES.length} entregables. Sigue con el módulo ${next.id}: ${next.title}.`
-              : "Cada caso es una plantilla que personalizas con algo real de tu vida. Lo llevarás por los 22 módulos hasta desplegarlo y lanzarlo."}
+              : "Cada caso es una plantilla que personalizas con algo real de tu vida. Lo llevarás por los 27 módulos hasta desplegarlo y lanzarlo."}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             {caso ? (
