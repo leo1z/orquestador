@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../../lib/api";
+import { Aviso, Telefono } from "../../components/sim";
 import type { StepProps } from "../types";
 import { Deliverable, Exercise, PairPicker, Quiz, ScenarioList, allRight, chip, type Pair, type QuizItem, type Scenario } from "../shared";
 import { KIT, VERIFIED_ON } from "./kit";
@@ -24,34 +25,91 @@ const DIFFS = [
   { name: "Tus datos", text: "En algunos niveles gratis la empresa puede usar lo que envías para mejorar sus productos. Nada confidencial va ahí." },
 ];
 
+const SLOTS = [
+  { id: "deploy", family: "Deploy", need: "Que el catálogo tenga una dirección web", piece: () => <div className="rounded-full bg-panel px-3 py-1 font-mono text-[11px]">reposteria-valeria.workers.dev</div> },
+  { id: "design", family: "Diseño", need: "Cómo se ve cada pantalla", piece: () => <div className="grid grid-cols-3 gap-1">{[0, 1, 2].map((i) => <span key={i} className="h-6 rounded-[4px] border border-dashed border-panel-muted" />)}</div> },
+  { id: "chat", family: "Chat con IA", need: "La descripción de cada pastel", piece: () => <p className="m-0 text-[11px]">«Chocolate intenso, húmedo, con ganache brillante.»</p> },
+  { id: "data", family: "Datos", need: "Guardar productos, pedidos y stock", piece: () => <div className="grid gap-0.5 font-mono text-[10px]"><span>Tres leches · stock 4</span><span>Fresa · stock 0</span></div> },
+  { id: "build", family: "Construir con IA", need: "Que la app funcione de verdad", piece: () => <span className="rounded-full bg-violet px-3 py-1 text-[11px] font-bold text-on-violet">Pedir ahora</span> },
+  { id: "auto", family: "Automatización", need: "Avisarle al dueño de cada pedido", piece: () => <Aviso from="Telegram">Nuevo pedido de Ana</Aviso> },
+  { id: "code", family: "Código y versiones", need: "Volver a la versión de ayer si algo se rompe", piece: () => <span className="font-mono text-[10px]">v12 · ayer 18:40 ↺</span> },
+];
+
 export function Concepto00() {
-  const [open, setOpen] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(null);
+  const [placed, setPlaced] = useState<Record<string, boolean>>({});
+  const [msg, setMsg] = useState<{ text: string; ok: boolean; slot?: string } | null>(null);
+  const [shake, setShake] = useState<string | null>(null);
+  const fam = FAMILIES.find((f) => f.name === sel);
+  const count = Object.keys(placed).length;
+
+  function place(slotId: string) {
+    const slot = SLOTS.find((x) => x.id === slotId)!;
+    if (placed[slotId] || !sel) return;
+    if (slot.family === sel) {
+      setPlaced({ ...placed, [slotId]: true });
+      const f = FAMILIES.find((x) => x.name === sel)!;
+      setMsg({ ok: true, text: `${sel}: ${f.job}. En el kit: ${f.tools}.` });
+      setSel(null);
+    } else {
+      setShake(slotId);
+      window.setTimeout(() => setShake(null), 320);
+      setMsg({ ok: false, text: `${sel} no resuelve «${slot.need.toLowerCase()}». ${fam ? `${sel} sirve para: ${fam.job.toLowerCase()}.` : ""}` });
+    }
+  }
+
   return (
     <div className="grid gap-6">
       <div className="grid max-w-3xl gap-3">
         <p className="m-0">
           Un <strong>orquestador</strong> no toca todos los instrumentos: decide qué tiene que sonar, quién lo toca y escucha si salió bien.
-          En este curso harás lo mismo con herramientas: <strong>decidir qué pedir</strong>, <strong>a qué herramienta</strong> y{" "}
-          <strong>verificar lo que vuelve</strong>.
+          En este curso harás lo mismo con herramientas: <strong>decidir qué pedir</strong>, <strong>a qué herramienta</strong> y <strong>verificar lo que vuelve</strong>.
         </p>
-        <p className="m-0">No necesitas saber programar todo. Necesitas saber qué herramienta resuelve cada parte del trabajo. Son siete familias; toca cada una.</p>
+        <p className="m-0"><strong>Arma la tienda de Valeria:</strong> elige una familia de herramientas y tócale el lugar del teléfono que resuelve. Cada pieza correcta aparece en la tienda.</p>
       </div>
-      <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
-        {FAMILIES.map((f) => (
-          <li key={f.name}>
-            <button type="button" onClick={() => setOpen(open === f.name ? null : f.name)} aria-expanded={open === f.name} className="grid min-h-24 w-full content-start gap-1 rounded-[14px] border border-[#cfc9bc] p-4 text-left hover:border-panel-ink">
-              <span className="font-display font-bold">{f.name}</span>
-              <span className="text-sm">{f.job}</span>
-              {open === f.name && (
-                <span className="grid gap-1 pt-1 text-sm text-panel-muted">
-                  <span>En el kit: {f.tools}</span>
-                  <span>En la tienda: {f.ex}</span>
-                </span>
-              )}
-            </button>
-          </li>
-        ))}
-      </ul>
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="grid content-start gap-4">
+          <div>
+            <p className="m-0 mb-2 text-sm font-bold">1 · Elige una familia <span className="font-normal text-panel-muted">({count} de {SLOTS.length} piezas)</span></p>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Familias de herramientas">
+              {FAMILIES.map((f) => {
+                const used = SLOTS.some((x) => x.family === f.name && placed[x.id]);
+                return (
+                  <button key={f.name} type="button" disabled={used} aria-pressed={sel === f.name} onClick={() => setSel(f.name)} className={`${chip(sel === f.name)} disabled:cursor-default disabled:opacity-40`}>
+                    {used ? "✓ " : ""}{f.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div>
+            <p className="m-0 mb-2 text-sm font-bold">2 · Toca qué resuelve en la tienda</p>
+            <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
+              {SLOTS.map((x) => (
+                <li key={x.id}>
+                  <button
+                    type="button"
+                    onClick={() => place(x.id)}
+                    disabled={!!placed[x.id]}
+                    className={`min-h-11 w-full rounded-[14px] border-2 px-3 py-2 text-left text-sm ${placed[x.id] ? "border-violet bg-panel text-violet-deep" : sel ? "border-dashed border-panel-ink" : "border-dashed border-[#cfc9bc]"} ${shake === x.id ? "anim-nudge" : ""}`}
+                  >
+                    {placed[x.id] ? `✓ ${x.need} · ${x.family}` : x.need}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {msg && <p className={`anim-enter m-0 text-sm font-bold ${msg.ok ? "text-violet-deep" : "text-coral-ink"}`} aria-live="polite">{msg.ok ? "✓ " : "✗ "}{msg.text}</p>}
+          {count === SLOTS.length && <p className="anim-enter m-0 rounded-[14px] border-2 border-violet p-3 text-sm">La tienda está completa y ninguna herramienta la hizo sola: cada una resolvió su parte. Eso es orquestar.</p>}
+        </div>
+        <Telefono label={`La tienda de Valeria · ${count} de ${SLOTS.length} piezas`}>
+          {SLOTS.map((x) => (
+            <div key={x.id} className={`grid min-h-8 items-center rounded-[8px] px-2 ${placed[x.id] ? "anim-pop" : "border border-dashed border-[#d6cfc0]"}`}>
+              {placed[x.id] ? x.piece() : <span className="text-[10px] text-panel-muted">{x.need}</span>}
+            </div>
+          ))}
+        </Telefono>
+      </div>
       <section className="grid gap-3">
         <h3 className="m-0 font-display text-lg font-bold">Qué cambia entre gratis y pago</h3>
         <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">

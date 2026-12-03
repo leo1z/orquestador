@@ -35,6 +35,10 @@ Estructura de pantalla: objeto visual a la izquierda o al centro; a su lado el c
 
 ## Fichas
 
+## Simular, animar o jugar primero
+
+Desde la auditoría UX de diciembre de 2026 (`docs/auditoria-ux.md`): antes de escribir un párrafo, pregunta si el concepto se puede ver ocurrir (simulación), verse moverse (animación) o practicarse con reglas y puntaje (juego). Si se puede, se hace así. Componentes disponibles en `src/components/sim.tsx`: `ChatSimulado`, `Telefono` y `Aviso`, `ProgresoModulo`, `useStepper` y `useReducedMotion`. Las situaciones de Refuerzo se muestran una a la vez (`ScenarioList`). Pendientes de la auditoría: `FlujoNodos` con conectores SVG, `SoltarEn` (arrastrar accesible), `Secuencia`, `EncuentraElError` y `LabShell`.
+
 ### Módulo 00 · El orquestador y el kit gratis (`src/modules/m00/`)
 - Objetivo: entender qué hace un orquestador y dejar listo el kit base, sabiendo para qué sirve cada herramienta, sus alternativas y qué cambia entre gratis y pago.
 - Concepto: orquestar = decidir qué pedir, a qué herramienta y verificar lo que vuelve. Las 7 familias de herramientas (chat con IA, construir con IA, diseño, código y versiones, deploy, automatización, datos), que se abren con su herramienta del kit y un ejemplo de la tienda. Las 4 diferencias entre gratis y pago: límites de uso, modelos, funciones y qué se hace con tus datos.

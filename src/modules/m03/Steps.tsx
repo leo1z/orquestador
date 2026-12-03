@@ -3,39 +3,126 @@ import { CASES } from "../../../shared/content";
 import { api } from "../../lib/api";
 import { Link } from "../../components/ui";
 import type { StepProps } from "../types";
+import { Aviso, ChatSimulado, Telefono, useStepper } from "../../components/sim";
 import { Deliverable, Exercise, PairPicker, Quiz, ScenarioList, allRight, chip, type Pair, type QuizItem, type Scenario } from "../shared";
 import { LEVELS, PLAN_LABEL, VERIFIED_ON } from "./capabilities";
 import { EMPTY03, TRIALS, type Lab03State } from "./Lab";
 
 /* ───────── 1. Concepto ───────── */
 
+function Calculadora() {
+  const [ing, setIng] = useState(320);
+  const [horas, setHoras] = useState(3);
+  const [porHora, setPorHora] = useState(60);
+  const costo = ing + horas * porHora;
+  const precio = Math.round(costo * 1.4);
+  const field = (label: string, v: number, set: (n: number) => void) => (
+    <label className="grid gap-1 text-xs">
+      <span>{label}</span>
+      <input type="number" inputMode="numeric" value={v} onChange={(e) => set(Math.max(0, Number(e.target.value) || 0))} className="min-h-11 rounded-[8px] border border-[#b9b2a3] bg-panel px-2 text-sm" />
+    </label>
+  );
+  return (
+    <div className="grid gap-3 rounded-[14px] border-2 border-panel-ink bg-panel p-3">
+      <p className="m-0 font-mono text-[11px] uppercase text-panel-muted">Artifact · Calculadora de precio</p>
+      <div className="grid grid-cols-3 gap-2">
+        {field("Ingredientes (L)", ing, setIng)}
+        {field("Horas", horas, setHoras)}
+        {field("L por hora", porHora, setPorHora)}
+      </div>
+      <p className="m-0 text-sm">Costo L {costo} · <strong className="text-violet-deep">Precio con 40%: L {precio}</strong></p>
+      <p className="m-0 text-xs text-panel-muted">Cámbiale los números: siempre calcula igual. Eso es una pieza que se usa.</p>
+    </div>
+  );
+}
+
+function Lunes() {
+  const [run, setRun] = useState<number | null>(null);
+  const hours = ["Domingo 22:00", "Lunes 3:00", "Lunes 6:00", "Lunes 7:00"];
+  const i = useStepper(hours.length, 500, run);
+  const shown = run === null ? 0 : i;
+  return (
+    <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-start">
+      <div className="grid content-start gap-3">
+        <p className="m-0 text-sm">Programas una vez: «cada lunes a las 7:00, resume los pedidos de la semana y dime qué reponer». Después no haces nada.</p>
+        <button type="button" onClick={() => setRun((n) => (n ?? 0) + 1)} className="min-h-11 w-fit rounded-full border-2 border-panel-ink px-4 text-sm font-bold">Adelantar el reloj</button>
+        <p className="m-0 font-mono text-sm" aria-live="polite">{shown ? hours[shown - 1] : "Domingo 21:00"}</p>
+      </div>
+      <Telefono label="El teléfono de Valeria">
+        {shown >= hours.length ? (
+          <Aviso from="Tarea programada · Lunes 7:00">12 pedidos la semana pasada. El más vendido: tres leches. Repón harina y fresas.</Aviso>
+        ) : (
+          <p className="m-0 text-xs text-panel-muted">Sin avisos todavía.</p>
+        )}
+      </Telefono>
+    </div>
+  );
+}
+
+function Mod() {
+  const [on, setOn] = useState(false);
+  return (
+    <div className="grid gap-3">
+      <p className="m-0 text-sm">Con un mod, Claude Code se adapta a tu forma de trabajar: por ejemplo, un botón que revisa los precios antes de publicar cambios en la tienda.</p>
+      <div className={`grid gap-2 rounded-[14px] p-3 font-mono text-xs transition-colors ${on ? "bg-violet-soft text-ink" : "bg-panel-ink text-ink"}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span>claude-code · tienda-valeria</span>
+          {on && <span className="anim-pop rounded-full border border-violet-text px-2 py-0.5 text-violet-text">Revisar precios</span>}
+        </div>
+        <span className="opacity-70">&gt; agrega el pastel de maracuyá al catálogo</span>
+        {on && <span className="anim-enter text-violet-text">mod: antes de publicar, revisé que el precio tenga formato L 000 ✓</span>}
+      </div>
+      <button type="button" onClick={() => setOn(!on)} aria-pressed={on} className="min-h-11 w-fit rounded-full border-2 border-panel-ink px-4 text-sm font-bold">{on ? "Quitar el mod" : "Instalar el mod"}</button>
+    </div>
+  );
+}
+
+const DEMOS: Record<number, { title: string; body: () => React.ReactNode }> = {
+  1: { title: "Le preguntas en el chat", body: () => <ChatSimulado title="Chat" messages={[{ from: "user", text: "¿Cuánto cobro por un pastel con L 320 de ingredientes y 3 horas de trabajo?" }, { from: "ia", text: "Unos L 700, con un 40% de ganancia. La próxima vez tendrás que volver a preguntar.", tag: { label: "se queda en el chat", tone: "info" } }]} /> },
+  2: { title: "La IA te hace una calculadora", body: () => <Calculadora /> },
+  3: { title: "Un asistente que ya conoce tu negocio", body: () => <ChatSimulado title="Proyecto · Repostería Valeria" messages={[{ from: "user", text: "Una clienta quiere un tres leches para mañana." }, { from: "ia", text: "Los encargos necesitan 48 horas: ofrécele el sábado. El tres leches de 20 porciones cuesta L 520.", tag: { label: "sabe tus reglas y precios", tone: "ok" } }]} /> },
+  4: { title: "El trabajo llega solo", body: () => <Lunes /> },
+  5: { title: "La herramienta se adapta a ti", body: () => <Mod /> },
+};
+
 export function Concepto03() {
-  const [level, setLevel] = useState(2);
+  const [level, setLevel] = useState(1);
   const [cap, setCap] = useState<string | null>(null);
+  const [seen, setSeen] = useState<Set<number>>(new Set([1]));
   const L = LEVELS.find((l) => l.n === level)!;
+  const go = (n: number) => { setLevel(n); setCap(null); setSeen(new Set([...seen, n])); };
   return (
     <div className="grid gap-6">
       <p className="m-0 max-w-3xl">
-        Hasta ahora usaste la IA para conversar. Pero con las mismas apps se pueden crear herramientas, asistentes que conocen tu trabajo y tareas que corren solas.
-        Piénsalo como una escalera: cada escalón te da más poder y te pide un poco más de preparación. Toca cada escalón.
+        Hasta ahora usaste la IA para conversar. Mira la misma tarea de Valeria, <strong>ponerle precio a un pastel</strong>, resuelta en 5 niveles. Cada escalón hace más trabajo por ti. Sube uno por uno.
       </p>
-      <ol className="m-0 grid list-none gap-2 p-0 sm:grid-cols-5" aria-label="Escalera de capacidades">
+      <ol className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-5 sm:items-end" aria-label="Escalera de capacidades">
         {LEVELS.map((l) => (
           <li key={l.n}>
             <button
               type="button"
               aria-pressed={level === l.n}
-              onClick={() => { setLevel(l.n); setCap(null); }}
-              className={`grid h-full min-h-20 w-full content-start gap-1 rounded-[14px] p-3 text-left text-sm ${level === l.n ? "bg-violet text-on-violet" : "bg-panel-sunk"}`}
+              onClick={() => go(l.n)}
+              className={`grid w-full content-start gap-1 rounded-[14px] p-3 text-left text-sm sm:min-h-[var(--h)] ${level === l.n ? "bg-violet text-on-violet" : seen.has(l.n) ? "bg-violet-soft text-ink" : "bg-panel-sunk"}`}
+              style={{ ["--h" as string]: `${56 + l.n * 22}px` }}
             >
-              <span className="font-mono text-[11px] opacity-80">Nivel {l.n}</span>
+              <span className="font-mono text-[11px] opacity-80">Nivel {l.n}{seen.has(l.n) && level !== l.n ? " ✓" : ""}</span>
               <strong className="font-display">{l.name}</strong>
             </button>
           </li>
         ))}
       </ol>
-      <section className="grid gap-3" aria-live="polite">
-        <p className="m-0 font-display text-lg">{L.idea}</p>
+      <section key={level} className="anim-enter grid gap-4 rounded-[14px] bg-panel-sunk p-4" aria-live="polite">
+        <div>
+          <p className="eyebrow m-0 text-panel-muted">Nivel {level} · {L.name}</p>
+          <p className="m-0 font-display text-lg font-bold">{DEMOS[level].title}</p>
+          <p className="m-0 text-sm">{L.idea}</p>
+        </div>
+        {DEMOS[level].body()}
+        {level < 5 && <button type="button" onClick={() => go(level + 1)} className="min-h-11 w-fit rounded-full border border-panel-ink px-4 text-sm font-bold">Subir al nivel {level + 1} →</button>}
+      </section>
+      <section className="grid gap-3">
+        <h3 className="m-0 font-display text-base font-bold">Con qué se hace en este nivel</h3>
         <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-2">
           {L.caps.map((c) => {
             const isOpen = cap === c.id;
@@ -55,17 +142,12 @@ export function Concepto03() {
                     </span>
                   )}
                 </button>
-                {isOpen && (
-                  <a href={c.source.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 items-center text-xs text-violet-deep">Abrir la fuente ↗</a>
-                )}
+                {isOpen && <a href={c.source.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 items-center text-xs text-violet-deep">Abrir la fuente ↗</a>}
               </li>
             );
           })}
         </ul>
       </section>
-      <p className="m-0 rounded-[14px] border-2 border-violet p-4 text-sm">
-        <strong>La idea clave:</strong> en tu proyecto vas a subir por esta escalera. Empiezas con respuestas (pensar el problema), pasas por piezas y asistentes (diseñar y construir) y terminas con trabajo que corre solo (avisos y resúmenes automáticos).
-      </p>
       <p className="m-0 text-xs text-panel-muted">Verificado el {VERIFIED_ON}. Los planes cambian seguido.</p>
     </div>
   );

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../../lib/api";
 import type { StepProps } from "../types";
 import { chip } from "../shared";
+import { Aviso, ChatSimulado, Telefono } from "../../components/sim";
 import { MarkdownPreview, checkJson, findTables, type FieldType } from "./format";
 
 /* ───────── Parte 1: armador por piezas ───────── */
@@ -125,6 +126,9 @@ export function Lab02({ onReady }: StepProps) {
 
   // Parte 3
   const jc = st.json.trim() ? checkJson(st.json, JSON_FIELDS) : null;
+  const parsed = (() => {
+    try { const d = JSON.parse(st.json); return Array.isArray(d) ? d.filter((x) => x && typeof x === "object").slice(0, 6) as Record<string, unknown>[] : null; } catch { return null; }
+  })();
 
   useEffect(() => {
     if (mdOk !== st.mdOk || (jc?.ok ?? false) !== st.jsonOk) save({ ...st, mdOk, jsonOk: jc?.ok ?? false });
@@ -181,10 +185,14 @@ export function Lab02({ onReady }: StepProps) {
           <div className="grid content-start gap-3">
             <p className="eyebrow m-0 text-panel-muted">Tu pedido</p>
             <pre className="m-0 whitespace-pre-wrap rounded-[14px] bg-panel-ink p-4 font-mono text-xs leading-relaxed text-ink">{buildPrompt(st.sel) || "(vacío)"}</pre>
-            <p className="eyebrow m-0 text-panel-muted">Lo que respondería la IA</p>
-            <div className="rounded-[14px] border border-[#d6cfc0] bg-panel p-4" aria-live="polite">
-              {out.kind === "json" ? <pre className="m-0 overflow-x-auto font-mono text-xs">{out.body}</pre> : <MarkdownPreview md={out.body} />}
-            </div>
+            <ChatSimulado
+              title="Respuesta simulada"
+              runKey={JSON.stringify(st.sel)}
+              messages={[
+                { from: "user", text: `Pedido con ${count} de ${PIECES.length} piezas` },
+                { from: "ia", text: out.kind === "json" ? <pre className="m-0 overflow-x-auto font-mono text-[11px]">{out.body}</pre> : <MarkdownPreview md={out.body} />, tag: out.notes.length ? { label: `${out.notes.length} problema${out.notes.length > 1 ? "s" : ""}`, tone: "bad" } : { label: "lista para usar", tone: "ok" } },
+              ]}
+            />
             {out.notes.length > 0 && <ul className="m-0 grid gap-1 pl-5 text-sm text-coral-ink">{out.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
             {out.notes.length === 0 && <p className="m-0 text-sm font-bold text-violet-deep">Pedido completo: respuesta específica, con el tono, los precios reales y el formato que pediste.</p>}
           </div>
@@ -244,6 +252,30 @@ export function Lab02({ onReady }: StepProps) {
                 <ul className="m-0 grid gap-1 pl-4 text-sm text-coral-ink">{jc.errors.map((e) => <li key={e}>{e}</li>)}</ul>
               </div>
             )}
+            <Telefono label="Tu app leyendo el JSON">
+              {!parsed ? (
+                <p className="m-0 text-xs text-panel-muted">{st.json.trim() ? "La app no puede leer esto: queda en blanco." : "Esperando el JSON…"}</p>
+              ) : (
+                <>
+                  {parsed.map((x, i) => {
+                    const okPrice = typeof x.precio === "number";
+                    return (
+                      <div key={i} className="anim-enter grid grid-cols-[1fr_auto] items-center gap-2 rounded-[10px] bg-panel px-2 py-1.5 text-xs">
+                        <span className="font-bold">{String(x.nombre ?? "(sin nombre)")}</span>
+                        <span className={okPrice ? "" : "font-bold text-coral-ink"}>{okPrice ? `L ${x.precio}` : `«${String(x.precio ?? "?")}»`}</span>
+                      </div>
+                    );
+                  })}
+                  {(() => {
+                    const allNum = parsed.every((x) => typeof x.precio === "number");
+                    const total = parsed.reduce((n, x) => n + (typeof x.precio === "number" ? x.precio : NaN), 0);
+                    return allNum
+                      ? <Aviso from="Carrito: uno de cada uno">Total L {total}</Aviso>
+                      : <Aviso from="Carrito" tone="bad">Total: no se puede calcular. Algún precio viene como texto.</Aviso>;
+                  })()}
+                </>
+              )}
+            </Telefono>
           </div>
         </div>
       </section>

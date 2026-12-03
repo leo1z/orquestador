@@ -45,6 +45,7 @@ npm run deploy             # build + wrangler deploy (la D1 remota ya existe y t
 ## Reglas que no se negocian
 
 - **Cero relleno, cero slop** (detalle en `docs/diseno.md`): nada de texto genérico, cifras inventadas, títulos tipo eslogan, degradados, glows, emoji, badges sin motivo ni tarjetas decorativas. Si un elemento se quita y nadie lo extraña, sobra.
+- **Aprender haciendo es prioridad:** si un concepto se puede simular, animar o volver juego, se hace así antes que explicarlo con texto. Se crean los assets que hagan falta (SVG, mockups, componentes) sin limitarse a los personajes. Componentes base en `src/components/sim.tsx`; auditoría y pendientes en `docs/auditoria-ux.md`.
 - **Labs como el de UI 101** (detalle en `docs/labs.md`): objeto visual que reacciona, elegir antes que memorizar, ejecutar y ver el cambio, retos que se marcan solos, deshacer/reiniciar/historial, errores que enseñan.
 - **Español para explicar, inglés para nombrar** términos técnicos (Text field, webhook, RAG).
 - **Accesible:** texto 4.5:1, áreas táctiles de 44px, elementos interactivos reales (`button`, `a`, `input` con `label`), estado nunca solo por color.
