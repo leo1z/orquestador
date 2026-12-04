@@ -21,6 +21,7 @@ La persona elige un **caso** (plantilla que personaliza con algo real), lo lleva
 - **Frontend:** React 19 + Vite 8 + TypeScript + Tailwind CSS v4 (`src/`).
 - **API:** Hono en Cloudflare Workers (`worker/index.ts`), todo bajo `/api/*`.
 - **Base de datos:** Cloudflare D1 (SQLite), migraciones en `migrations/`.
+- **Producción:** https://orquestador.leoborjasreyes.workers.dev (se despliega sola al hacer push a `main`).
 - **Deploy:** un solo Worker sirve la SPA (assets) y la API. `@cloudflare/vite-plugin` corre ambos en `npm run dev`.
 - **IA dentro de la academia:** cada persona usa su propia clave gratis de Gemini (Google AI Studio), guardada solo en su navegador. Nunca pasa por nuestro servidor ni por D1.
 
