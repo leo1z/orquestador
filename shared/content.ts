@@ -10,7 +10,7 @@ export interface Phase {
 }
 
 export interface Module {
-  id: string; // "00".."26"
+  id: string; // "00".."28"
   phase: PhaseId;
   title: string;
   lab: string; // qué se experimenta en el lab
@@ -124,12 +124,13 @@ export const PHASES: Phase[] = [
   { id: "F1", name: "Pensar y definir" },
   { id: "F2", name: "Diseñar" },
   { id: "F3", name: "Entender la técnica" },
-  { id: "F4", name: "Construir" },
+  { id: "F4", name: "Construir y entregar" },
   { id: "F5", name: "IA en el producto" },
   { id: "F6", name: "Lanzar" },
 ];
 
-// Currículo aprobado en el doc «Orquestador IA 101 · Currículo propuesto» (dic 2026).
+// Currículo aprobado en el doc «Orquestador IA 101 · Currículo propuesto» (dic 2026),
+// con 18 «Trabajar en local» y 23 «Operar en producción» agregados el 4 dic 2026 (doc «Ciclo de desarrollo y producción»).
 export const MODULES: Module[] = [
   { id: "00", phase: "F0", title: "El orquestador y el kit gratis", lab: "Setup paso a paso y comparador gratis vs pago", deliverable: "Cuentas creadas y kit de herramientas", status: "listo" },
   { id: "01", phase: "F0", title: "Cómo funciona una IA", lab: "Ventana de contexto y selector de app, modelo, esfuerzo y función", deliverable: "Mi guía de uso de IA", status: "listo" },
@@ -139,7 +140,7 @@ export const MODULES: Module[] = [
   { id: "05", phase: "F1", title: "Propuesta de valor y brief", lab: "Value Proposition Canvas con la forma original y revisión de encaje", deliverable: "VPC y brief", status: "pendiente" },
   { id: "06", phase: "F1", title: "Lógica y flujos", lab: "Flujo del pedido ejecutable con pruebas, cazador de edge cases y Make", deliverable: "Reglas, estados y edge cases", status: "listo" },
   { id: "07", phase: "F1", title: "MVP, alcance y criterios", lab: "Matriz valor/esfuerzo, MoSCoW justificado y casos Gherkin", deliverable: "Backlog priorizado, alcance v1 y casos de prueba", status: "pendiente" },
-  { id: "08", phase: "F1", title: "PRD", lab: "Editor guiado que marca requisitos vagos", deliverable: "PRD", status: "pendiente" },
+  { id: "08", phase: "F1", title: "PRD", lab: "Editor guiado que marca requisitos vagos", deliverable: "PRD con su sección «Cómo sabremos que funciona»", status: "pendiente" },
   { id: "09", phase: "F2", title: "UX", lab: "Wireframes bien y mal hechos, y armar los propios con bloques", deliverable: "User flows y wireframes", status: "pendiente" },
   { id: "10", phase: "F2", title: "UI", lab: "Catálogo interactivo de componentes y pantalla para arreglar", deliverable: "Componentes nombrados y pedidos de cambio", status: "pendiente" },
   { id: "11", phase: "F2", title: "Guía de Look and Feel", lab: "Moodboard, guía de estilo en JSON y estructuras de prompt", deliverable: "Moodboard, guía en JSON y assets", status: "pendiente" },
@@ -147,17 +148,19 @@ export const MODULES: Module[] = [
   { id: "13", phase: "F3", title: "Datos", lab: "Diseñar tablas y correr SQL en el navegador", deliverable: "Schema y diagrama de datos", status: "pendiente" },
   { id: "14", phase: "F3", title: "Arquitectura y TRD", lab: "Armar el sistema y simular carga y fallos", deliverable: "Diagrama de arquitectura y TRD", status: "pendiente" },
   { id: "15", phase: "F4", title: "Context engineering", lab: "El mismo pedido con y sin contexto, con puntaje", deliverable: "Archivo de contexto y lista de tareas", status: "pendiente" },
-  { id: "16", phase: "F4", title: "Git y GitHub", lab: "Árbol de commits visual", deliverable: "Repositorio del caso", status: "pendiente" },
-  { id: "17", phase: "F4", title: "Construir con IA", lab: "Ciclo pedir, correr, revisar y corregir", deliverable: "Pantallas funcionando", status: "pendiente" },
-  { id: "18", phase: "F4", title: "Probar y depurar", lab: "Errores reales que se leen y se arreglan", deliverable: "Casos de prueba pasados o reportados", status: "pendiente" },
-  { id: "19", phase: "F4", title: "APIs, webhooks y secretos", lab: "Cliente API simulado y llamada real a Gemini", deliverable: "Mapa de integraciones", status: "pendiente" },
-  { id: "20", phase: "F4", title: "Automatización con nodos", lab: "Canvas de nodos que ejecuta el flujo", deliverable: "Avisos de pedido y stock funcionando", status: "pendiente" },
-  { id: "21", phase: "F4", title: "Deploy", lab: "Publicar en Cloudflare de verdad", deliverable: "URL pública", status: "pendiente" },
-  { id: "22", phase: "F5", title: "RAG", lab: "Chunking y búsqueda semántica real", deliverable: "Asistente que responde con el catálogo", status: "pendiente" },
-  { id: "23", phase: "F5", title: "Agentes y loops", lab: "Loop con tools, parada y aprobación humana", deliverable: "Agente del resumen semanal", status: "pendiente" },
-  { id: "24", phase: "F5", title: "Evals, costos y seguridad", lab: "Evals, calculadora de costos y demo de prompt injection", deliverable: "Evals del asistente y presupuesto", status: "pendiente" },
-  { id: "25", phase: "F6", title: "Campaña y plan de contenido", lab: "Generador de calendario y kit de piezas", deliverable: "Plan de campaña y piezas", status: "pendiente" },
-  { id: "26", phase: "F6", title: "Medir e iterar", lab: "Tablero con datos que se interpreta", deliverable: "Reporte y backlog de la versión 2", status: "pendiente" },
+  { id: "16", phase: "F4", title: "Git y GitHub", lab: "Árbol de commits visual, ramas y pull requests", deliverable: "Repositorio del caso", status: "pendiente" },
+  { id: "17", phase: "F4", title: "Prototipar y construir con IA", lab: "Prototipo con artifact validado con 3 personas, luego el ciclo pedir, correr, revisar y corregir", deliverable: "Prototipo validado y pantallas funcionando", status: "pendiente" },
+  { id: "18", phase: "F4", title: "Trabajar en local y cambiar un proyecto", lab: "Terminal guiada, explorador del proyecto y un cambio acotado con su diff revisado", deliverable: "Proyecto corriendo en local y primer cambio revisado", status: "pendiente" },
+  { id: "19", phase: "F4", title: "Probar y depurar", lab: "Errores reales que se leen y se arreglan, y pruebas que corren solas", deliverable: "Casos de prueba pasados o reportados", status: "pendiente" },
+  { id: "20", phase: "F4", title: "APIs, webhooks y secretos", lab: "Cliente API simulado, llamada real a Gemini y secretos por entorno", deliverable: "Mapa de integraciones", status: "pendiente" },
+  { id: "21", phase: "F4", title: "Automatización con nodos", lab: "Canvas de nodos que ejecuta el flujo", deliverable: "Avisos de pedido y stock funcionando", status: "pendiente" },
+  { id: "22", phase: "F4", title: "Deploy y entornos", lab: "Vista previa por rama, checklist de producción, deploy real en Cloudflare y rollback", deliverable: "URL pública y checklist de salida", status: "pendiente" },
+  { id: "23", phase: "F4", title: "Operar en producción", lab: "Tablero de salud e incidente simulado: alerta, logs, causa y reversión", deliverable: "Logs y alerta de errores activos, y nota de incidente", status: "pendiente" },
+  { id: "24", phase: "F5", title: "RAG", lab: "Chunking y búsqueda semántica real", deliverable: "Asistente que responde con el catálogo", status: "pendiente" },
+  { id: "25", phase: "F5", title: "Agentes y loops", lab: "Loop con tools, parada y aprobación humana", deliverable: "Agente del resumen semanal", status: "pendiente" },
+  { id: "26", phase: "F5", title: "Evals, costos y seguridad", lab: "Evals, calculadora de costos y demo de prompt injection", deliverable: "Evals del asistente y presupuesto", status: "pendiente" },
+  { id: "27", phase: "F6", title: "Campaña y plan de contenido", lab: "Generador de calendario y kit de piezas", deliverable: "Plan de campaña y piezas", status: "pendiente" },
+  { id: "28", phase: "F6", title: "Medir e iterar", lab: "Plan de medición, analítica instalada, embudo del pedido y tablero que se interpreta", deliverable: "Plan de medición, reporte y backlog de la versión 2", status: "pendiente" },
 ];
 
 export const CASES: CaseTemplate[] = [

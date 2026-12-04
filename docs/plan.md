@@ -29,7 +29,7 @@ El piloto cambió en diciembre de 2026: un caso útil para la vida real de la pe
 
 ## Módulos
 
-27 módulos en 7 fases; el detalle aprobado vive en el doc «Currículo propuesto» y la lista en `shared/content.ts`. Cada módulo tiene 5 pasos: Concepto, Ejemplos, Lab, Refuerzo y Aplicar al caso.
+29 módulos en 7 fases (00 a 28; el 18 «Trabajar en local» y el 23 «Operar en producción» se agregaron el 4 dic 2026); el detalle aprobado vive en el doc «Currículo propuesto» y la lista en `shared/content.ts`. Cada módulo tiene 5 pasos: Concepto, Ejemplos, Lab, Refuerzo y Aplicar al caso.
 
 - **F0 Arranque (configurar y experimentar):** 00 El orquestador y el kit gratis · 01 Cómo funciona una IA · 02 Pedirle bien a una IA · 03 Lo que puedes construir con IA
 - **F1 Pensar y definir:** 04 Entender el problema · 05 Propuesta de valor y brief · 06 Lógica y flujos · 07 MVP, alcance y criterios · 08 PRD

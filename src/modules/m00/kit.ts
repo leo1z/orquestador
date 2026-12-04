@@ -131,11 +131,12 @@ export const KIT: KitTool[] = [
 
 // Se crean más adelante, en el módulo donde se usan por primera vez.
 export const LATER = [
-  { name: "Make", module: "06 y 20", forWhat: "Automatizar con nodos: avisos de pedido y stock" },
+  { name: "Make", module: "06 y 21", forWhat: "Automatizar con nodos: avisos de pedido y stock" },
   { name: "Figma o Excalidraw", module: "09", forWhat: "Wireframes y pantallas" },
-  { name: "Canva", module: "11 y 25", forWhat: "Piezas de la marca y la campaña" },
-  { name: "Clave de Gemini (AI Studio)", module: "19", forWhat: "Conectar IA a tu app sin pagar" },
-  { name: "Bot de Telegram", module: "20", forWhat: "Avisos de pedidos nuevos al dueño" },
+  { name: "Canva", module: "11 y 27", forWhat: "Piezas de la marca y la campaña" },
+  { name: "Clave de Gemini (AI Studio)", module: "20", forWhat: "Conectar IA a tu app sin pagar" },
+  { name: "Bot de Telegram", module: "21", forWhat: "Avisos de pedidos nuevos al dueño" },
+  { name: "PostHog", module: "23 y 28", forWhat: "Errores y eventos de tu app en producción" },
 ];
 
 export const FINAL_CHECK = { id: "nocard", text: "No agregué tarjeta de crédito en ninguna cuenta" };

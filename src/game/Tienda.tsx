@@ -24,19 +24,21 @@ export const PIEZAS: Record<string, string> = {
   "15": "Contexto para la IA",
   "16": "Historial de versiones",
   "17": "App que funciona",
-  "18": "Pruebas pasadas",
-  "19": "Integraciones",
-  "20": "Avisos por Telegram",
-  "21": "Publicada en internet",
-  "22": "Asistente del catálogo",
-  "23": "Resumen semanal",
-  "24": "Seguridad y costos",
-  "25": "Campaña",
-  "26": "Métricas",
+  "18": "Proyecto en tu computadora",
+  "19": "Pruebas pasadas",
+  "20": "Integraciones",
+  "21": "Avisos por Telegram",
+  "22": "Publicada en internet",
+  "23": "Salud vigilada",
+  "24": "Asistente del catálogo",
+  "25": "Resumen semanal",
+  "26": "Seguridad y costos",
+  "27": "Campaña",
+  "28": "Métricas",
 };
 
 const KIT = ["00", "01", "02", "03"];
-const SELLOS: [string, string][] = [["07", "v1"], ["08", "PRD"], ["14", "Arquitectura"], ["15", "Contexto"], ["16", "v12"], ["18", "Pruebas ok"], ["19", "API"], ["24", "Seguro"]];
+const SELLOS: [string, string][] = [["07", "v1"], ["08", "PRD"], ["14", "Arquitectura"], ["15", "Contexto"], ["16", "v12"], ["18", "Local"], ["19", "Pruebas ok"], ["20", "API"], ["23", "Vigilada"], ["26", "Seguro"]];
 const PRODUCTOS = [["Tres leches", "L 450"], ["Chocolate", "L 520"], ["Fresa", "L 480"], ["Zanahoria", "L 430"]];
 
 function Pieza({ show, id, children, className = "" }: { show: boolean; id: string; children: ReactNode; className?: string }) {
@@ -69,9 +71,9 @@ export function Tienda({ done, next, className = "" }: { done: Set<string>; next
       <div className="mx-auto grid w-full max-w-[260px] gap-2 rounded-[30px] border-4 border-[#3a3946] bg-panel p-3 text-panel-ink">
         <div className="flex items-center justify-between gap-2 rounded-full bg-panel-sunk px-3 py-1 font-mono text-[10px] text-panel-muted">
           <span className="truncate">{d("12") ? "reposteria-valeria.workers.dev" : "sin dirección todavía"}</span>
-          {d("21") && <span className="flex items-center gap-1 font-bold text-success-ink"><span className="size-1.5 rounded-full bg-success" />En línea</span>}
+          {d("22") && <span className="flex items-center gap-1 font-bold text-success-ink"><span className="size-1.5 rounded-full bg-success" />En línea</span>}
         </div>
-        <Pieza show={d("20")} id="20" className="rounded-[10px] bg-panel-ink px-2 py-1.5 text-[10px] text-ink">
+        <Pieza show={d("21")} id="21" className="rounded-[10px] bg-panel-ink px-2 py-1.5 text-[10px] text-ink">
           <strong>Telegram</strong> · Nuevo pedido de Ana
         </Pieza>
         {d("05") ? (
@@ -95,16 +97,16 @@ export function Tienda({ done, next, className = "" }: { done: Set<string>; next
             Pedir ahora
           </Pieza>
         ) : <div className={`${ghost} h-7 rounded-full`} />}
-        <Pieza show={d("22")} id="22" className="justify-self-end rounded-[10px] bg-panel-sunk px-2 py-1 text-[10px]">
+        <Pieza show={d("24")} id="24" className="justify-self-end rounded-[10px] bg-panel-sunk px-2 py-1 text-[10px]">
           Asistente: «Sí, el de zanahoria va sin gluten.»
         </Pieza>
-        <Pieza show={d("23")} id="23" className="rounded-[10px] border border-[#d6cfc0] px-2 py-1 text-[10px]">
+        <Pieza show={d("25")} id="25" className="rounded-[10px] border border-[#d6cfc0] px-2 py-1 text-[10px]">
           Resumen de la semana listo para aprobar
         </Pieza>
-        {(d("25") || d("26")) && (
+        {(d("27") || d("28")) && (
           <div className="grid grid-cols-2 gap-1.5">
-            <Pieza show={d("25")} id="25" className="rounded-[8px] bg-panel-sunk p-1.5 text-[10px]">Post de campaña</Pieza>
-            <Pieza show={d("26")} id="26" className="flex h-8 items-end gap-0.5 rounded-[8px] bg-panel-sunk p-1.5">
+            <Pieza show={d("27")} id="27" className="rounded-[8px] bg-panel-sunk p-1.5 text-[10px]">Post de campaña</Pieza>
+            <Pieza show={d("28")} id="28" className="flex h-8 items-end gap-0.5 rounded-[8px] bg-panel-sunk p-1.5">
               {[3, 5, 4, 7].map((h, i) => <span key={i} className="w-full rounded-sm bg-violet" style={{ height: h * 3 }} />)}
             </Pieza>
           </div>

@@ -232,7 +232,7 @@ const PARTS = [
   { part: "Un prototipo rápido del catálogo", options: ["Artifacts o Canvas", "Sites (de pago)"] },
   { part: "Responder preguntas de clientes con la información real", options: ["Projects o Gems", "NotebookLM", "Skills"] },
   { part: "Fotos y piezas para redes", options: ["Image generation", "Canvas"] },
-  { part: "El resumen de ventas de cada lunes", options: ["Tareas programadas", "Una automatización (módulo 20)"] },
+  { part: "El resumen de ventas de cada lunes", options: ["Tareas programadas", "Una automatización (módulo 21)"] },
   { part: "Construir la app de verdad", options: ["Google AI Studio Build (gratis)", "Claude Code (de pago)"] },
 ];
 

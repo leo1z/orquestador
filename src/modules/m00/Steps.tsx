@@ -326,7 +326,7 @@ const NEEDS = [
   { need: "Guardar el código de la app", options: ["GitHub", "Google Drive", "Claude"], rec: "GitHub", why: "Guarda el historial y se conecta con Cloudflare para publicar." },
   { need: "Publicar el catálogo en internet", options: ["Cloudflare", "Canva", "Make"], rec: "Cloudflare", why: "Gratis, sin tarjeta y es lo que usa esta academia." },
   { need: "Guardar productos, pedidos y stock", options: ["Cloudflare D1", "Google Sheets", "Un chat con la IA"], rec: "Cloudflare D1", why: "Vive junto a tu app en Cloudflare. Sheets sirve para empezar; un chat no." },
-  { need: "Avisar al dueño de cada pedido", options: ["Make + bot de Telegram", "Correo manual", "GitHub"], rec: "Make + bot de Telegram", why: "Gratis y automático: lo armas en el módulo 20." },
+  { need: "Avisar al dueño de cada pedido", options: ["Make + bot de Telegram", "Correo manual", "GitHub"], rec: "Make + bot de Telegram", why: "Gratis y automático: lo armas en el módulo 21." },
   { need: "Dibujar las pantallas", options: ["Figma", "Excalidraw", "Papel"], rec: "Figma o Excalidraw", why: "Figma para pantallas detalladas, Excalidraw para bocetos rápidos." },
   { need: "Piezas para Instagram y la campaña", options: ["Canva", "Figma", "Gemini (imágenes)"], rec: "Canva, con imágenes de Gemini", why: "Canva compone con tu tipografía real; Gemini genera imágenes gratis." },
 ];

@@ -23,13 +23,14 @@ Cada pantalla y cada reto se etiqueta con la habilidad que practica. Niveles: 1 
 | Diseñar la lógica | 06 |
 | Diseñar la experiencia | 09, 10, 11 |
 | Modelar datos | 13 |
-| Construir con IA | 14 a 18 |
-| Conectar y automatizar | 19, 20 |
-| Publicar | 12, 21 |
-| IA dentro del producto | 22, 23, 24 |
-| Lanzar y medir | 25, 26 |
+| Construir con IA | 14 a 17 |
+| Conectar y automatizar | 20, 21 |
+| Publicar | 12, 22 |
+| Entregar y operar | 18, 19, 22, 23 (y el ciclo de cambio desde el 19) |
+| IA dentro del producto | 24, 25, 26 |
+| Lanzar y medir | 27, 28 |
 
-Pendiente de aprobar en `docs/simulaciones.md`: una habilidad más, «Mantener y cambiar lo que existe».
+Ciclo de entrega, simulaciones por módulo y plan de medición: `docs/simulaciones.md`.
 
 ## Casos en espiral
 
