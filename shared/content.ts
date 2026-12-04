@@ -29,6 +29,12 @@ export interface CaseTemplate {
   open: boolean; // si ya se puede elegir (el piloto es A)
   canvas?: CaseCanvas; // guía del lienzo para este caso: ejemplo y sugerencias por pregunta
   brief?: CaseBrief; // explicación del caso: qué es, cómo funciona y qué se personaliza
+  project?: CaseProject; // «tu proyecto»: lo que se arma, una pieza por módulo (docs/estructura.md)
+}
+
+export interface CaseProject {
+  name: string;
+  pieces: Record<string, string>; // id de módulo → pieza que gana
 }
 
 // Explicación de un caso para quien lo elige. Todo caso abierto debe traerla.
@@ -40,6 +46,41 @@ export interface CaseBrief {
   personalize: { what: string; examples: string }[];
   outcome: string; // con qué termina la persona al final del curso
 }
+
+const CASE_A_PROJECT: CaseProject = {
+  name: "La tienda de Valeria",
+  pieces: {
+  "00": "Tu kit de herramientas",
+  "01": "Tu guía de uso de IA",
+  "02": "Tu plantilla de pedido",
+  "03": "Tu caso elegido",
+  "04": "El problema que resuelve",
+  "05": "Nombre y promesa",
+  "06": "Flujo del pedido",
+  "07": "Alcance de la v1",
+  "08": "PRD",
+  "09": "Pantallas en wireframe",
+  "10": "Componentes de la interfaz",
+  "11": "Look and feel",
+  "12": "Dirección web",
+  "13": "Catálogo con datos reales",
+  "14": "Arquitectura",
+  "15": "Contexto para la IA",
+  "16": "Historial de versiones",
+  "17": "App que funciona",
+  "18": "Proyecto en tu computadora",
+  "19": "Pruebas pasadas",
+  "20": "Integraciones",
+  "21": "Avisos por Telegram",
+  "22": "Publicada en internet",
+  "23": "Salud vigilada",
+  "24": "Asistente del catálogo",
+  "25": "Resumen semanal",
+  "26": "Seguridad y costos",
+  "27": "Campaña",
+  "28": "Métricas",
+},
+};
 
 const CASE_A_BRIEF: CaseBrief = {
   what:
@@ -164,7 +205,7 @@ export const MODULES: Module[] = [
 ];
 
 export const CASES: CaseTemplate[] = [
-  { id: "A", name: "Mi emprendimiento", template: "Catálogo, pedidos y seguimiento para un negocio pequeño", choices: "El negocio, si vende con stock o por encargo, cómo cobra y cómo entrega", example: "Repostería por encargo que hoy recibe los pedidos por WhatsApp", open: true, canvas: CASE_A_CANVAS, brief: CASE_A_BRIEF },
+  { id: "A", name: "Mi emprendimiento", template: "Catálogo, pedidos y seguimiento para un negocio pequeño", choices: "El negocio, si vende con stock o por encargo, cómo cobra y cómo entrega", example: "Repostería por encargo que hoy recibe los pedidos por WhatsApp", open: true, canvas: CASE_A_CANVAS, brief: CASE_A_BRIEF, project: CASE_A_PROJECT },
   { id: "B", name: "Copiloto de estudio", template: "Materias, apuntes y entregas con un asistente que responde con tus apuntes", choices: "La materia o curso, cómo captura apuntes y cómo quiere practicar", example: "Una materia de la universidad con quizzes generados de los apuntes", open: false },
   { id: "C", name: "Mi club o comunidad", template: "Actividades, asistencia y recursos de un grupo", choices: "El grupo, sus actividades y cómo deciden", example: "Club de lectura con votación del próximo libro", open: false },
   { id: "D", name: "Organizador de mi semana", template: "Tareas, hábitos y metas con un resumen diario", choices: "Qué organiza y por dónde recibe el resumen", example: "Resumen diario por Telegram con las tareas del día", open: false },

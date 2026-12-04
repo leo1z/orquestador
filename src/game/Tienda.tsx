@@ -2,40 +2,11 @@
 // Es la forma de ver el progreso del curso (en vez de puntos o XP).
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
-import { MODULES } from "../../shared/content";
+import { CASES, MODULES } from "../../shared/content";
 import { Icon } from "./Icon";
 
-export const PIEZAS: Record<string, string> = {
-  "00": "Tu kit de herramientas",
-  "01": "Tu guía de uso de IA",
-  "02": "Tu plantilla de pedido",
-  "03": "Tu caso elegido",
-  "04": "El problema que resuelve",
-  "05": "Nombre y promesa",
-  "06": "Flujo del pedido",
-  "07": "Alcance de la v1",
-  "08": "PRD",
-  "09": "Pantallas en wireframe",
-  "10": "Componentes de la interfaz",
-  "11": "Look and feel",
-  "12": "Dirección web",
-  "13": "Catálogo con datos reales",
-  "14": "Arquitectura",
-  "15": "Contexto para la IA",
-  "16": "Historial de versiones",
-  "17": "App que funciona",
-  "18": "Proyecto en tu computadora",
-  "19": "Pruebas pasadas",
-  "20": "Integraciones",
-  "21": "Avisos por Telegram",
-  "22": "Publicada en internet",
-  "23": "Salud vigilada",
-  "24": "Asistente del catálogo",
-  "25": "Resumen semanal",
-  "26": "Seguridad y costos",
-  "27": "Campaña",
-  "28": "Métricas",
-};
+// Las piezas son contenido del caso (shared/content.ts); este componente dibuja el proyecto del caso A.
+export const PIEZAS: Record<string, string> = CASES.find((c) => c.id === "A")?.project?.pieces ?? {};
 
 const KIT = ["00", "01", "02", "03"];
 const SELLOS: [string, string][] = [["07", "v1"], ["08", "PRD"], ["14", "Arquitectura"], ["15", "Contexto"], ["16", "v12"], ["18", "Local"], ["19", "Pruebas ok"], ["20", "API"], ["23", "Vigilada"], ["26", "Seguro"]];
