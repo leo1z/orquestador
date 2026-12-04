@@ -13,6 +13,10 @@ La persona elige un **caso** (plantilla que personaliza con algo real), lo lleva
 | `docs/PRD.md` | Requisitos del producto (qué y por qué) |
 | `docs/TRD.md` | Requisitos técnicos (cómo): stack, datos, API, seguridad |
 | `docs/diseno.md` | Sistema de diseño Órbita, reglas anti relleno y personajes |
+| `docs/aprendizaje.md` | **Reglas de cómo se enseña:** 7 reglas, arco del módulo, tipos de pantalla, diseño móvil y 14 heurísticas |
+| `docs/estructura.md` | **Habilidades, casos en espiral, taller de herramientas, repaso y navegación** |
+| `docs/juego.md` | **Gamificación útil:** qué mecánicas sí y cuáles no |
+| `docs/contenido.md` | **Contenido vigente:** fichas con fuente, fecha de verificación y vencimiento |
 | `docs/labs.md` | Estándar obligatorio de los labs y la ficha de cada módulo |
 | `shared/content.ts` | Catálogo de fases, módulos, casos y lienzo: fuente de verdad del contenido |
 
@@ -55,4 +59,6 @@ npm run deploy             # build + wrangler deploy (la D1 remota ya existe y t
 
 ## Estado actual
 
-**Etapa 0 (fundaciones)** en curso: base desplegable con sesión anónima por cookie, selector de caso con lienzo de 5 preguntas, mapa de fases, estructura de módulo con sus 5 pasos y expediente. F0 completa (00 a 03) y módulo 06 construidos con el caso A. Capa de juego (camino, lecciones, respuesta inmediata, tienda de Valeria que se arma) aplicada; el 00 ya va en lecciones cortas, falta pasar 01, 02, 03 y 06 a `Secuencia`. Siguiente: 04, 05, 07 y 08, y la parte en Make del 06 (ver el doc del currículo).
+**Etapa 0 (fundaciones)** en curso: base desplegable con sesión anónima por cookie, selector de caso con lienzo de 5 preguntas, mapa de fases, estructura de módulo con sus 5 pasos y expediente. F0 completa (00 a 03) y módulo 06 construidos con el caso A. Primera capa de juego aplicada (camino, respuesta inmediata, tienda que se arma, 00 en lecciones con `Secuencia`).
+
+**Arquitectura aprobada el 4 dic 2026** (`docs/aprendizaje.md`, `docs/estructura.md`, `docs/juego.md`, `docs/contenido.md`). Pendiente de aprobar: simulaciones por módulo y habilidad 11 «Mantener y cambiar» (doc https://claude.ai/artifact/RvD3bfvfZyuJBLfuUjvJxL). Orden de construcción: modelo de datos (habilidades, piezas por caso, fichas con fecha, plantillas, repaso) → motor de lecciones, navegación de 4 destinos y «tu proyecto» genérico → Base de lanzamiento con fichas del taller → repaso y glosario → reconstruir 00 a 03 y 06.

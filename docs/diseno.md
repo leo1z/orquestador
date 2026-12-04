@@ -38,6 +38,8 @@ Tuteo, frases cortas, verbo primero en botones ("Ejecutar", "Guardar en expedien
 
 ## Capa de juego (dic 2026)
 
+Las reglas vigentes de juego están en `docs/juego.md` y las de aprendizaje y diseño móvil en `docs/aprendizaje.md`; esta sección describe lo ya construido.
+
 Decisión de Leo: la experiencia se siente como un journey de aprendizaje tipo Duolingo, pero el progreso se mide con **la tienda de Valeria que se arma** (una pieza por módulo, `src/game/Tienda.tsx`), no con XP ni rachas.
 
 - **Lección:** barra de 5 pasos arriba que se llena con resorte, una lección a la vez dentro de cada paso (`Secuencia`), y un solo botón abajo (Continuar). Una lección con ejercicio no deja seguir hasta resolverlo (el modo revisión sí).
