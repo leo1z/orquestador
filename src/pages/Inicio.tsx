@@ -5,6 +5,7 @@ import { Link, btnPrimary, btnSecondary } from "../components/ui";
 import { MODULE_CONTENT } from "../modules";
 import { Icon } from "../game/Icon";
 import { PIEZAS, Proyecto } from "../game/Tienda";
+import { useBase } from "./Base";
 
 // Inicio = el camino: un nodo por módulo, fase por fase, y al lado la tienda de Valeria que se va armando.
 export function Inicio({ me }: { me: Me }) {
@@ -13,6 +14,7 @@ export function Inicio({ me }: { me: Me }) {
   const caso = CASES.find((c) => c.id === me.caseId);
   const name = me.displayName ? `, ${me.displayName}` : "";
   const started = me.progress.some((p) => p.module_id === next.id);
+  const base = useBase();
 
   return (
     <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -26,7 +28,7 @@ export function Inicio({ me }: { me: Me }) {
             Cada módulo te deja una pieza: primero tu kit, después el problema, el diseño, la app y su campaña. Llevas {done.size} de {MODULES.length}.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href={`/modulo/${next.id}`} className={btnPrimary}>{started ? "Seguir" : "Empezar"} · {next.id} {next.title}</Link>
+            {base.hecha ? <Link href={`/modulo/${next.id}`} className={btnPrimary}>{started ? "Seguir" : "Empezar"} · {next.id} {next.title}</Link> : <Link href="/base" className={btnPrimary}>Empezar · Base de lanzamiento</Link>}
             <Link href={caso ? "/expediente" : "/caso"} className={btnSecondary}>{caso ? "Ver mi expediente" : "Ver los casos"}</Link>
           </div>
         </section>
@@ -34,6 +36,19 @@ export function Inicio({ me }: { me: Me }) {
         <div className="lg:hidden">
           <Proyecto caseId={me.caseId} done={done} next={next.id} />
         </div>
+
+        <section aria-labelledby="base-titulo" className="grid gap-4">
+          <div className="rounded-[18px] border border-line bg-space-900 px-4 py-3">
+            <p className="eyebrow m-0 text-ink-muted">Antes de empezar</p>
+            <h2 id="base-titulo" className="m-0 font-display text-lg font-bold">Base de lanzamiento</h2>
+          </div>
+          <div className="grid justify-items-center gap-2">
+            <Link href="/base" aria-label={`Base de lanzamiento: ${base.hecha ? "completada" : "sin terminar"}`} className={`grid size-[72px] place-items-center rounded-full border-b-4 no-underline ${base.hecha ? "border-violet-deep bg-violet text-on-violet" : "border-[#c9c2b3] bg-panel text-panel-ink"}`}>
+              {base.hecha ? <Icon name="check" className="size-7" /> : <Icon name="taller" className="size-7" />}
+            </Link>
+            <span className="max-w-48 text-center text-xs text-ink-muted">Entiende tu kit, crea lo mínimo y prueba tu clave de Gemini</span>
+          </div>
+        </section>
 
         {PHASES.map((phase) => (
           <section key={phase.id} aria-labelledby={`fase-${phase.id}`} className="grid gap-4">

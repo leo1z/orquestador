@@ -21,7 +21,7 @@ export function challenges(s: SetupState) {
   const twoFa = KIT.filter((t) => TWO_FA_TOOLS.includes(t.id)).every((t) => t.steps.filter((st) => st.security === "2fa").every((st) => s.done[st.id]));
   return [
     { id: "r1", text: "El gestor de contraseñas quedó listo antes que las demás cuentas", hint: "Si ya marcaste otras cuentas, desmárcalas, termina el gestor y vuelve a marcarlas al guardarlas ahí.", ok: gestorFirst },
-    { id: "r2", text: "Verificación en dos pasos en Google, GitHub y Cloudflare", hint: "Busca los pasos marcados como seguridad.", ok: twoFa },
+    { id: "r2", text: `Verificación en dos pasos en ${KIT.filter((t) => TWO_FA_TOOLS.includes(t.id)).map((t) => t.name).join(", ")}`, hint: "Busca los pasos marcados como seguridad.", ok: twoFa },
     { id: "r3", text: `Las ${KIT.length} herramientas del kit base listas`, hint: "Abre cada tarjeta y completa sus pasos.", ok: KIT.every((t) => toolReady(t, s)) },
     { id: "r4", text: "Ninguna tarjeta de crédito agregada", hint: "Confírmalo al final de la lista.", ok: s.noCard },
     { id: "r5", text: "Comparaste gratis y pago en al menos 3 herramientas", hint: "En cada tarjeta, toca «Pago».", ok: s.compared.length >= 3 },

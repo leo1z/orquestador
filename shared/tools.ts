@@ -56,6 +56,27 @@ export const TOOLS: Tool[] = [
     ] },
   },
   {
+    id: "aistudio",
+    name: "Google AI Studio (clave de Gemini)",
+    family: "Chat con IA",
+    url: "https://aistudio.google.com",
+    forWhat: "De aquí sale tu clave gratis de Gemini: la usas en la academia y después para conectar IA a tu app.",
+    alternatives: "Las claves de OpenAI o Anthropic piden pagar; para el curso basta la de Gemini.",
+    inKit: true,
+    pricing: {
+      free: "Clave gratis sin tarjeta, con límites de solicitudes por minuto y por día. Lo que envías en el plan gratis puede usarse para mejorar los productos de Google: nada confidencial.",
+      paid: "Pago por uso (por tokens) si activas facturación en el proyecto.",
+      payWhen: "No hace falta para el curso. Si un día pagas, hazlo en otro proyecto: activar facturación quita el plan gratis de ese proyecto.",
+      source: "https://aistudio.google.com",
+      verifiedOn: "2026-12-04",
+    },
+    signup: { verifiedOn: "2026-12-04", steps: [
+      { id: "ai1", text: "Entra a aistudio.google.com con tu cuenta de Google del curso" },
+      { id: "ai2", text: "Toca «Get API key» y después «Create API key»" },
+      { id: "ai3", text: "Copia la clave (empieza con AIza) y guárdala en tu gestor de contraseñas" },
+    ] },
+  },
+  {
     id: "claude",
     name: "Claude",
     family: "Chat con IA",
@@ -76,7 +97,8 @@ export const TOOLS: Tool[] = [
     url: "https://chatgpt.com",
     forWhat: "Preguntas rápidas, escribir y generar imágenes. En el curso lo comparas con Claude y Gemini.",
     alternatives: "Claude y Gemini.",
-    inKit: true,
+    inKit: false,
+    opensIn: "01",
     pricing: { free: "Texto sin límite con el modelo más pequeño; archivos, imágenes, Deep Research y voz con límites; muestra anuncios.", paid: "Go: $8/mes, más volumen. Plus: $20/mes, modelos de razonamiento, Codex, GPTs propios y sin anuncios.", payWhen: "Go si lo usas todos los días y el límite te frena; Plus si quieres crear tus propios GPTs.", source: KIT_DOC, verifiedOn: "2026-11-23" },
     signup: { verifiedOn: "2026-11-23", steps: [
       { id: "ch1", text: "Entra a chatgpt.com, toca Registrarse con Google y verifica tu correo" },
@@ -90,7 +112,8 @@ export const TOOLS: Tool[] = [
     url: "https://gemini.google.com",
     forWhat: "Investigación profunda, Canvas, asistentes propios (Gems) e imágenes. De Google sale también la clave gratis que usarás para conectar IA a tu app.",
     alternatives: "Claude y ChatGPT.",
-    inKit: true,
+    inKit: false,
+    opensIn: "01",
     pricing: { free: "Deep Research, Canvas, Gems, Gemini Live y generación de imágenes; contexto de 32,000 tokens.", paid: "AI Plus: $7.99/mes, 128,000 tokens y video. AI Pro: $19.99/mes, 1 millón de tokens y más uso.", payWhen: "AI Plus si vas a generar video o trabajar con documentos largos.", source: KIT_DOC, verifiedOn: "2026-11-23" },
     signup: { verifiedOn: "2026-11-23", steps: [
       { id: "ge1", text: "Entra a gemini.google.com con tu cuenta de Google del curso" },
@@ -104,7 +127,8 @@ export const TOOLS: Tool[] = [
     url: "https://github.com/signup",
     forWhat: "Donde vive el código de tu app, con su historial de cambios. Desde ahí se publica.",
     alternatives: "GitLab o Bitbucket hacen lo mismo; el curso usa GitHub porque se conecta directo con Cloudflare.",
-    inKit: true,
+    inKit: false,
+    opensIn: "16",
     pricing: { free: "Repositorios públicos y privados ilimitados. Copilot Free: 2,000 autocompletados al mes y créditos de chat.", paid: "Copilot Pro: $10/mes. Si eres estudiante, GitHub Education te da beneficios gratis.", payWhen: "Casi nunca para el curso. Si eres estudiante, pide GitHub Education en vez de pagar.", source: KIT_DOC, verifiedOn: "2026-11-23" },
     signup: { verifiedOn: "2026-11-23", steps: [
       { id: "gh1", text: "Crea tu cuenta en github.com/signup con un nombre de usuario profesional (se verá en tu portafolio)" },
@@ -119,7 +143,8 @@ export const TOOLS: Tool[] = [
     url: "https://dash.cloudflare.com/sign-up",
     forWhat: "Publica tu app en internet y guarda sus datos. Es lo mismo que usa esta academia.",
     alternatives: "Vercel o Netlify para publicar; Supabase para la base de datos.",
-    inKit: true,
+    inKit: false,
+    opensIn: "22",
     pricing: { free: "Workers: 100,000 solicitudes al día. D1: 5 GB y 5 millones de filas leídas al día. No pide tarjeta.", paid: "Workers Paid: desde $5/mes, quita los topes diarios.", payWhen: "Solo si tu app tiene tanto tráfico que choca con el tope diario.", source: KIT_DOC, verifiedOn: "2026-11-23" },
     signup: { verifiedOn: "2026-11-23", steps: [
       { id: "cf1", text: "Crea tu cuenta en dash.cloudflare.com/sign-up y verifica el correo" },

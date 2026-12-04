@@ -7,6 +7,7 @@ import { Caso } from "./pages/Caso";
 import { Modulo } from "./pages/Modulo";
 import { Expediente } from "./pages/Expediente";
 import { Repaso } from "./pages/Repaso";
+import { Base } from "./pages/Base";
 import { Taller, TallerHerramienta } from "./pages/Taller";
 
 export function App() {
@@ -36,6 +37,7 @@ export function App() {
   let page;
   if (path === "/caso") page = <Caso me={me} onSaved={load} />;
   else if (path === "/expediente") page = <Expediente me={me} />;
+  else if (path === "/base") return <Shell bare><Base /></Shell>;
   else if (path === "/repaso") page = <Repaso me={me} />;
   else if (path === "/taller") page = <Taller />;
   else if (path.startsWith("/taller/")) page = <TallerHerramienta id={path.slice(8)} />;

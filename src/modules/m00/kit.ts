@@ -37,7 +37,6 @@ export const LATER = TOOLS.filter((t) => !t.inKit).map((t) => ({ name: t.name, m
   .concat([
     { name: "Figma o Excalidraw", module: "09", forWhat: "Wireframes y pantallas" },
     { name: "Canva", module: "11 y 27", forWhat: "Piezas de la marca y la campaña" },
-    { name: "Clave de Gemini (AI Studio)", module: "20", forWhat: "Conectar IA a tu app sin pagar" },
   ]);
 
 export const FINAL_CHECK = { id: "nocard", text: "No agregué tarjeta de crédito en ninguna cuenta" };
