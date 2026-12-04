@@ -10,6 +10,11 @@ const PATHS = {
   phone: "M7.5 3h9v18h-9zM11 18h2",
   arrow: "M5 12h14M13 6l6 6-6 6",
   star: "M12 3.5l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6-4.5-4.1 6-.7z",
+  camino: "M6 20a2 2 0 100-4 2 2 0 000 4zM18 8a2 2 0 100-4 2 2 0 000 4zM6 16V11a3 3 0 013-3h6",
+  repaso: "M4 12a8 8 0 0113.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 01-13.7 5.6L4 15M4 20v-5h5",
+  taller: "M14.5 5.5a4 4 0 00-5 5L4 16l4 4 5.5-5.5a4 4 0 005-5L16 12l-4-4z",
+  carpeta: "M3.5 6.5h6l2 2h9v10h-17z",
+  enlace: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6",
 } as const;
 
 export type IconName = keyof typeof PATHS;

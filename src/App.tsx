@@ -6,6 +6,8 @@ import { Inicio } from "./pages/Inicio";
 import { Caso } from "./pages/Caso";
 import { Modulo } from "./pages/Modulo";
 import { Expediente } from "./pages/Expediente";
+import { Repaso } from "./pages/Repaso";
+import { Taller, TallerHerramienta } from "./pages/Taller";
 
 export function App() {
   const path = usePath();
@@ -34,7 +36,10 @@ export function App() {
   let page;
   if (path === "/caso") page = <Caso me={me} onSaved={load} />;
   else if (path === "/expediente") page = <Expediente me={me} />;
-  else if (moduleMatch) page = <Modulo key={moduleMatch[1]} me={me} id={moduleMatch[1]} onChange={load} />;
+  else if (path === "/repaso") page = <Repaso me={me} />;
+  else if (path === "/taller") page = <Taller />;
+  else if (path.startsWith("/taller/")) page = <TallerHerramienta id={path.slice(8)} />;
+  else if (moduleMatch) return <Shell bare><Modulo key={moduleMatch[1]} me={me} id={moduleMatch[1]} onChange={load} /></Shell>;
   else page = <Inicio me={me} />;
 
   return <Shell>{page}</Shell>;

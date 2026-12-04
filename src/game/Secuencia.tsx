@@ -4,7 +4,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-export interface SubProgress { i: number; total: number; ready: boolean; hint?: string; next: () => void }
+export interface SubProgress { i: number; total: number; ready: boolean; hint?: string; next: () => void; ownsBar?: boolean }
 
 export const LessonCtx = createContext<(p: SubProgress | null) => void>(() => undefined);
 

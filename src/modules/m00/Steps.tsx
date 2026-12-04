@@ -6,136 +6,159 @@ import { Deliverable, PairPicker, Quiz, ScenarioList, allRight, chip, type Pair,
 import { KIT, VERIFIED_ON } from "./kit";
 import { Secuencia } from "../../game/Secuencia";
 import { Respuesta } from "../../game/Respuesta";
+import { Leccion, type Pantalla } from "../../leccion/Leccion";
+import { toolById } from "../../../shared/tools";
 import { EMPTY_SETUP, toolReady, type SetupState } from "./Lab";
 
-/* ───────── 1. Concepto ───────── */
-
-const FAMILIES = [
-  { name: "Chat con IA", tools: "Claude, ChatGPT, Gemini", job: "Pensar, escribir, investigar y crear piezas pequeñas", ex: "Redactar la descripción de cada pastel" },
-  { name: "Construir con IA", tools: "Google AI Studio Build, Claude Code", job: "Convertir lo que describes en una app que funciona", ex: "Crear la primera versión del catálogo" },
-  { name: "Diseño", tools: "Figma, Excalidraw, Canva", job: "Dibujar pantallas y piezas antes de construirlas", ex: "Dibujar la pantalla del carrito" },
-  { name: "Código y versiones", tools: "GitHub", job: "Guardar cada versión y poder volver atrás", ex: "Recuperar la versión de ayer si algo se rompe" },
-  { name: "Deploy", tools: "Cloudflare", job: "Publicar la app en internet con su dirección", ex: "Que el catálogo se abra desde Instagram" },
-  { name: "Datos", tools: "Cloudflare D1, Google Sheets", job: "Guardar la información de forma ordenada", ex: "Productos, pedidos y stock" },
-  { name: "Automatización", tools: "Make, bot de Telegram", job: "Conectar apps para que algo pase solo", ex: "Avisar al dueño de cada pedido nuevo" },
-];
+/* ───────── 1. Concepto (Descubre): lección con el motor ───────── */
 
 const DIFFS = [
-  { name: "Límites de uso", text: "Lo gratis tiene topes por día o por mes. Al llegar, esperas o cambias de herramienta." },
-  { name: "Modelos", text: "Los modelos más potentes suelen estar en los planes de pago." },
-  { name: "Funciones", text: "Algunas cosas solo existen pagando, como Claude Code o el video en Gemini." },
-  { name: "Tus datos", text: "En algunos niveles gratis la empresa puede usar lo que envías para mejorar sus productos. Nada confidencial va ahí." },
+  { name: "Límites de uso", text: "Topes por día o por mes" },
+  { name: "Modelos", text: "Los más potentes suelen ser de pago" },
+  { name: "Funciones", text: "Algunas solo existen pagando" },
+  { name: "Tus datos", text: "En lo gratis pueden usarse para mejorar el producto" },
 ];
 
-const SLOTS = [
-  { id: "deploy", family: "Deploy", need: "Que el catálogo tenga una dirección web", piece: () => <div className="rounded-full bg-panel px-3 py-1 font-mono text-[11px]">reposteria-valeria.workers.dev</div> },
-  { id: "design", family: "Diseño", need: "Cómo se ve cada pantalla", piece: () => <div className="grid grid-cols-3 gap-1">{[0, 1, 2].map((i) => <span key={i} className="h-6 rounded-[4px] border border-dashed border-panel-muted" />)}</div> },
-  { id: "chat", family: "Chat con IA", need: "La descripción de cada pastel", piece: () => <p className="m-0 text-[11px]">«Chocolate intenso, húmedo, con ganache brillante.»</p> },
-  { id: "data", family: "Datos", need: "Guardar productos, pedidos y stock", piece: () => <div className="grid gap-0.5 font-mono text-[10px]"><span>Tres leches · stock 4</span><span>Fresa · stock 0</span></div> },
-  { id: "build", family: "Construir con IA", need: "Que la app funcione de verdad", piece: () => <span className="rounded-full bg-violet px-3 py-1 text-[11px] font-bold text-on-violet">Pedir ahora</span> },
-  { id: "auto", family: "Automatización", need: "Avisarle al dueño de cada pedido", piece: () => <Aviso from="Telegram">Nuevo pedido de Ana</Aviso> },
-  { id: "code", family: "Código y versiones", need: "Volver a la versión de ayer si algo se rompe", piece: () => <span className="font-mono text-[10px]">v12 · ayer 18:40 ↺</span> },
+// Huecos del teléfono de Valeria; cada pantalla de «elige» llena uno.
+const HUECOS = [
+  { id: "chat", need: "La descripción de cada pastel", piece: <p className="m-0 text-[11px]">«Tres leches húmedo, con merengue tostado.»</p> },
+  { id: "deploy", need: "Una dirección web para compartir", piece: <div className="w-fit rounded-full bg-panel px-3 py-1 font-mono text-[11px]">reposteria-valeria.workers.dev</div> },
+  { id: "data", need: "Guardar productos, pedidos y stock", piece: <div className="grid gap-0.5 font-mono text-[10px]"><span>Tres leches · stock 4</span><span>Fresa · stock 0</span></div> },
+  { id: "auto", need: "Avisarle de cada pedido nuevo", piece: <Aviso from="Telegram">Nuevo pedido de Ana</Aviso> },
+  { id: "code", need: "Volver a la versión de ayer", piece: <span className="font-mono text-[10px]">v12 · ayer 18:40</span> },
 ];
 
-export function Concepto00() {
-  const [sel, setSel] = useState<string | null>(null);
-  const [placed, setPlaced] = useState<Record<string, boolean>>({});
-  const [msg, setMsg] = useState<{ text: string; ok: boolean; slot?: string } | null>(null);
-  const [shake, setShake] = useState<string | null>(null);
-  const fam = FAMILIES.find((f) => f.name === sel);
-  const count = Object.keys(placed).length;
-
-  function place(slotId: string) {
-    const slot = SLOTS.find((x) => x.id === slotId)!;
-    if (placed[slotId] || !sel) return;
-    if (slot.family === sel) {
-      setPlaced({ ...placed, [slotId]: true });
-      const f = FAMILIES.find((x) => x.name === sel)!;
-      setMsg({ ok: true, text: `${sel}: ${f.job}. En el kit: ${f.tools}.` });
-      setSel(null);
-    } else {
-      setShake(slotId);
-      window.setTimeout(() => setShake(null), 320);
-      setMsg({ ok: false, text: `${sel} no resuelve «${slot.need.toLowerCase()}». ${fam ? `${sel} sirve para: ${fam.job.toLowerCase()}.` : ""}` });
-    }
-  }
-
-  const juego = (
-    <div className="grid gap-6">
-      <div className="grid max-w-3xl gap-3">
-        <p className="m-0">
-          Un <strong>orquestador</strong> no toca todos los instrumentos: decide qué tiene que sonar, quién lo toca y escucha si salió bien.
-          En este curso harás lo mismo con herramientas: <strong>decidir qué pedir</strong>, <strong>a qué herramienta</strong> y <strong>verificar lo que vuelve</strong>.
-        </p>
-        <p className="m-0"><strong>Arma la tienda de Valeria:</strong> elige una familia de herramientas y tócale el lugar del teléfono que resuelve. Cada pieza correcta aparece en la tienda.</p>
-      </div>
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_280px]">
-        <div className="grid content-start gap-4">
-          <div>
-            <p className="m-0 mb-2 text-sm font-bold">1 · Elige una familia <span className="font-normal text-panel-muted">({count} de {SLOTS.length} piezas)</span></p>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Familias de herramientas">
-              {FAMILIES.map((f) => {
-                const used = SLOTS.some((x) => x.family === f.name && placed[x.id]);
-                return (
-                  <button key={f.name} type="button" disabled={used} aria-pressed={sel === f.name} onClick={() => setSel(f.name)} className={`${chip(sel === f.name)} disabled:cursor-default disabled:opacity-40`}>
-                    {used ? "✓ " : ""}{f.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div>
-            <p className="m-0 mb-2 text-sm font-bold">2 · Toca qué resuelve en la tienda</p>
-            <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
-              {SLOTS.map((x) => (
-                <li key={x.id}>
-                  <button
-                    type="button"
-                    onClick={() => place(x.id)}
-                    disabled={!!placed[x.id]}
-                    className={`min-h-11 w-full rounded-[14px] border-2 px-3 py-2 text-left text-sm ${placed[x.id] ? "border-violet bg-panel text-violet-deep" : sel ? "border-dashed border-panel-ink" : "border-dashed border-[#cfc9bc]"} ${shake === x.id ? "anim-nudge" : ""}`}
-                  >
-                    {placed[x.id] ? `✓ ${x.need} · ${x.family}` : x.need}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-          {msg && <Respuesta key={msg.text} ok={msg.ok} title={msg.ok ? "Encaja" : "Ahí no va"}>{msg.text}</Respuesta>}
-          {count === SLOTS.length && <p className="anim-enter m-0 rounded-[14px] border-2 border-violet p-3 text-sm">La tienda está completa y ninguna herramienta la hizo sola: cada una resolvió su parte. Eso es orquestar.</p>}
+function TiendaValeria({ llenos, ver = [] }: { llenos: number; ver?: string[] }) {
+  return (
+    <Telefono label={`La tienda de Valeria · ${llenos} de ${HUECOS.length} piezas`}>
+      {HUECOS.map((h, i) => (
+        <div key={h.id} className={`grid min-h-10 content-center rounded-[10px] p-2 text-[11px] ${i < llenos ? "anim-pop bg-panel" : "border border-dashed border-[#cfc9bc] text-panel-muted"}`}>
+          {i < llenos ? h.piece : ver.includes(h.id) ? h.need : "?"}
         </div>
-        <Telefono label={`La tienda de Valeria · ${count} de ${SLOTS.length} piezas`}>
-          {SLOTS.map((x) => (
-            <div key={x.id} className={`grid min-h-8 items-center rounded-[8px] px-2 ${placed[x.id] ? "anim-pop" : "border border-dashed border-[#d6cfc0]"}`}>
-              {placed[x.id] ? x.piece() : <span className="text-[10px] text-panel-muted">{x.need}</span>}
-            </div>
-          ))}
-        </Telefono>
+      ))}
+    </Telefono>
+  );
+}
+
+function Huecos({ listo }: { listo: () => void }) {
+  const [vistos, setVistos] = useState<string[]>([]);
+  useEffect(() => { if (vistos.length === HUECOS.length) listo(); }, [vistos.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="grid gap-3">
+      <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+        {HUECOS.map((h) => {
+          const visto = vistos.includes(h.id);
+          return (
+            <button key={h.id} type="button" onClick={() => !visto && setVistos([...vistos, h.id])} aria-pressed={visto}
+              className={`min-h-13 rounded-[14px] border-2 border-b-4 px-3 text-left text-sm active:translate-y-0.5 ${visto ? "border-violet bg-[#e4e2fb] text-panel-ink" : "border-dashed border-[#cfc9bc] bg-panel"}`}>
+              {visto ? h.need : "Toca para ver qué necesita"}
+            </button>
+          );
+        })}
       </div>
+      <p className="m-0 font-mono text-xs text-panel-muted">{vistos.length} de {HUECOS.length} huecos vistos</p>
     </div>
   );
-  const pago = (
-      <section className="grid gap-3">
-        <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
-          {DIFFS.map((d) => (
-            <li key={d.name} className="rounded-[14px] bg-panel-sunk p-4 text-sm">
-              <strong className="block font-display">{d.name}</strong>
-              {d.text}
-            </li>
-          ))}
-        </ul>
-        <p className="m-0 rounded-[14px] border-2 border-violet p-4">
-          <strong>Regla de oro:</strong> primero gratis y sin tarjeta. Se paga solo cuando el límite gratis te frenó trabajo real dos veces en una
-          semana, una suscripción a la vez y mensual.
-        </p>
-      </section>
-  );
+}
+
+const op = (texto: string, porque: string, correcta = false) => ({ texto, porque, correcta });
+
+const PANTALLAS_00: Pantalla[] = [
+  {
+    tipo: "libre",
+    titulo: "Valeria quiere vender sus pasteles por internet",
+    texto: "Su tienda tiene 5 huecos. Toca cada uno para ver qué necesita.",
+    pista: "Toca los 5 huecos para seguir.",
+    render: (listo) => <Huecos listo={listo} />,
+  },
+  {
+    tipo: "predice",
+    pregunta: "¿Qué herramienta escribe la descripción del pastel de tres leches?",
+    opciones: [
+      op("Un chat con IA, como Claude o Gemini", "Sí: escribir es lo que mejor hace un chat con IA. Tú revisas que diga la verdad.", true),
+      op("Una base de datos", "Una base de datos guarda la descripción, pero no la escribe. La escribe un chat con IA."),
+      op("Cloudflare", "Cloudflare publica la tienda en internet; no escribe textos. Eso lo hace un chat con IA."),
+    ],
+  },
+  {
+    tipo: "explica",
+    titulo: "Eso es orquestar",
+    personaje: { character: "senala", alt: "Astronauta de Antimateria señalando" },
+    texto: <>Ninguna herramienta arma la tienda sola. Un <strong>orquestador</strong> decide qué pedir, a qué herramienta, y revisa lo que vuelve.</>,
+    visual: <TiendaValeria llenos={1} />,
+  },
+  {
+    tipo: "elige",
+    pregunta: "Valeria quiere una dirección web para compartir en Instagram. ¿Qué la publica?",
+    visual: <TiendaValeria llenos={1} ver={["deploy"]} />,
+    opciones: [
+      op("Cloudflare (deploy)", "Deploy es publicar en internet: Cloudflare le da a la tienda su dirección, gratis.", true),
+      op("Un chat con IA", "El chat te ayuda a escribir el código, pero no lo pone en internet. Eso es deploy: Cloudflare."),
+      op("GitHub", "GitHub guarda el código y sus versiones; publicarlo lo hace Cloudflare."),
+    ],
+  },
+  {
+    tipo: "elige",
+    pregunta: "¿Dónde se guardan los productos, los pedidos y el stock?",
+    visual: <TiendaValeria llenos={2} ver={["data"]} />,
+    opciones: [
+      op("En datos: una hoja de Google Sheets o una base de datos", "Los datos van en filas ordenadas que la app lee y escribe. Sheets o una base de datos.", true),
+      op("En la memoria del chat con IA", "El chat olvida y se equivoca contando. Los datos van en una hoja o una base de datos."),
+      op("En Figma", "Figma sirve para diseñar pantallas, no para guardar pedidos."),
+    ],
+  },
+  {
+    tipo: "elige",
+    pregunta: "Valeria quiere enterarse de cada pedido nuevo sin estar mirando la tienda. ¿Qué lo hace?",
+    visual: <TiendaValeria llenos={3} ver={["auto"]} />,
+    opciones: [
+      op("Una automatización: Make y un bot de Telegram", "Una automatización conecta apps para que algo pase solo: llega un pedido y sale el aviso.", true),
+      op("Revisar la hoja cada hora", "Funciona, pero no es automático. Una automatización avisa sola."),
+      op("Cloudflare", "Cloudflare publica la tienda; el aviso lo arma una automatización con Make y Telegram."),
+    ],
+  },
+  {
+    tipo: "completa",
+    antes: "Si algo se rompe,",
+    despues: "te deja volver a la versión de ayer.",
+    opciones: [
+      op("GitHub", "GitHub guarda cada versión del código y puedes volver a cualquiera.", true),
+      op("Cloudflare", "Cloudflare publica la versión que le mandes, pero el historial vive en GitHub."),
+      op("Gemini", "Gemini no guarda versiones de tu app. Eso lo hace GitHub."),
+    ],
+  },
+  {
+    tipo: "explica",
+    titulo: "Gratis o pago: qué cambia",
+    texto: "Todo el kit tiene plan gratis. Pagar cambia cuánto puedes usar, no si puedes empezar.",
+    visual: (
+      <ul className="m-0 grid list-none gap-2 p-0">
+        {DIFFS.map((d) => (
+          <li key={d.name} className="grid grid-cols-[110px_1fr] gap-2 rounded-[12px] bg-panel-sunk p-3 text-sm">
+            <strong>{d.name}</strong><span>{d.text}</span>
+          </li>
+        ))}
+      </ul>
+    ),
+  },
+  {
+    tipo: "elige",
+    pregunta: "¿Valeria necesita pagar para empezar su tienda?",
+    visual: <TiendaValeria llenos={5} />,
+    opciones: [
+      op("No: todo el kit tiene plan gratis", "Correcto: con las cuentas gratis arma y publica su tienda. Pagaría si los límites la frenan.", true),
+      op("Sí, para publicarla", `Cloudflare publica gratis. ${toolById("cloudflare")?.pricing?.free ?? ""}`),
+      op("Sí, para usar IA", "Claude, ChatGPT y Gemini tienen plan gratis con límites de uso."),
+    ],
+  },
+];
+
+export function Concepto00({ onReady }: StepProps) {
   return (
-    <Secuencia
-      cards={[
-        { title: "Arma la tienda de Valeria", content: juego, ready: count === SLOTS.length, hint: `Coloca las ${SLOTS.length} piezas en la tienda para seguir.` },
-        { title: "Qué cambia entre gratis y pago", content: pago },
-      ]}
+    <Leccion
+      pantallas={PANTALLAS_00}
+      onDone={() => onReady?.(true)}
+      cierre={<p className="m-0 text-base">Ya sabes qué hace cada familia de herramientas. Sigue con <strong>Compara</strong>: bien hecho contra mal hecho.</p>}
     />
   );
 }

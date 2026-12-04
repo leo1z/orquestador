@@ -16,7 +16,7 @@ const lupa = { character: "lupa" as const, alt: "Astronauta de Antimateria con u
 // Los demás usan la estructura genérica.
 export const MODULE_CONTENT: Partial<Record<string, ModuleDef>> = {
   "00": [
-    { Component: Concepto00, guide: { character: "senala", alt: "Astronauta de Antimateria señalando", text: "Antes de crear cuentas, entiende qué hace cada familia de herramientas." } },
+    { Component: Concepto00, notReady: "Termina la lección para seguir." },
     { Component: Ejemplos00, guide: { ...lupa, text: "Elige antes de leer la explicación: así se nota qué ya sabías." }, notReady: "Te faltan errores por encontrar o pares por elegir. Puedes seguir y volver después." },
     { Component: Lab00, notReady: "Te faltan retos del setup. Puedes seguir y volver cuando termines de crear las cuentas." },
     { Component: Refuerzo00, guide: { ...lupa, text: "Situaciones de la tienda: elige la herramienta como lo harías de verdad." }, notReady: "Te falta resolver ejercicios o aprobar el check (3 de 4)." },

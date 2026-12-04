@@ -8,7 +8,7 @@ import { useReview } from "../lib/review";
 import { Cierre } from "../game/Cierre";
 import { Icon } from "../game/Icon";
 import { LessonCtx, type SubProgress } from "../game/Secuencia";
-import { PIEZAS, Tienda } from "../game/Tienda";
+import { PIEZAS, Proyecto } from "../game/Tienda";
 import { setSound, sfx, useSound } from "../game/sfx";
 
 // Un módulo se recorre como una lección: barra arriba, una cosa a la vez y un solo botón abajo.
@@ -125,7 +125,7 @@ export function Modulo({ me, id, onChange }: { me: Me; id: string; onChange: () 
 
         <div>
           <p className="eyebrow m-0 text-violet-text">{phase?.id} · módulo {mod.id} · {MODULE_STEPS[step]}</p>
-          <h1 className="m-0 mt-1 font-display text-3xl font-bold tracking-tight md:text-4xl">{mod.title}</h1>
+          <h1 className="m-0 mt-1 font-display text-2xl font-bold tracking-tight md:text-4xl">{mod.title}</h1>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
@@ -136,7 +136,7 @@ export function Modulo({ me, id, onChange }: { me: Me; id: string; onChange: () 
               animate={{ opacity: 1, y: 0 }}
               exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="flex min-w-0 flex-col gap-5 rounded-[22px] bg-panel p-5 text-panel-ink md:p-6"
+              className="-mx-4 flex min-w-0 flex-col gap-5 bg-panel px-4 py-5 text-panel-ink md:mx-0 md:rounded-[22px] md:p-6"
             >
               {def ? (
                 <def.Component me={me} onReady={setReady} />
@@ -159,7 +159,7 @@ export function Modulo({ me, id, onChange }: { me: Me; id: string; onChange: () 
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-space-900/95 px-5 py-3 backdrop-blur">
+      {!sub?.ownsBar && <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-space-900/95 px-5 py-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <div className="min-w-0 flex-1 text-sm" aria-live="polite">
             {error ? <p role="alert" className="m-0 font-bold text-coral">{error}</p>
@@ -170,7 +170,7 @@ export function Modulo({ me, id, onChange }: { me: Me; id: string; onChange: () 
             {label} <Icon name="arrow" className="ml-2 size-4" />
           </button>
         </div>
-      </div>
+      </div>}
 
       <AnimatePresence>
         {tiendaOpen && (
@@ -189,7 +189,7 @@ export function Modulo({ me, id, onChange }: { me: Me; id: string; onChange: () 
               <div className="mb-3 flex justify-end">
                 <button type="button" onClick={() => setTiendaOpen(false)} aria-label="Cerrar" className="grid size-11 place-items-center rounded-full text-ink-muted"><Icon name="x" /></button>
               </div>
-              <Tienda done={done} next={completed ? undefined : id} />
+              <Proyecto caseId={me.caseId} done={done} next={completed ? undefined : id} />
             </motion.div>
           </motion.div>
         )}

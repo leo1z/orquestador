@@ -104,3 +104,24 @@ export function Tienda({ done, next, className = "" }: { done: Set<string>; next
     </figure>
   );
 }
+
+// «Tu proyecto» de cualquier caso (docs/estructura.md). El caso A tiene su dibujo propio (la tienda);
+// los demás muestran sus piezas en lista hasta que tengan el suyo.
+export function Proyecto({ caseId, done, next }: { caseId?: string | null; done: Set<string>; next?: string }) {
+  const caso = CASES.find((c) => c.id === (caseId ?? "A"));
+  if (!caso?.project || caso.id === "A") return <Tienda done={done} next={next} />;
+  const piezas = Object.entries(caso.project.pieces);
+  return (
+    <figure className="m-0 grid gap-3" aria-label={`${caso.project.name}: ${piezas.filter(([m]) => done.has(m)).length} de ${piezas.length} piezas`}>
+      <figcaption className="font-display text-base font-bold">{caso.project.name}</figcaption>
+      <ul className="m-0 grid list-none gap-1.5 p-0">
+        {piezas.map(([m, nombre]) => (
+          <li key={m} className={`flex min-h-10 items-center gap-2 rounded-[12px] px-3 text-sm ${done.has(m) ? "bg-violet-soft text-ink" : m === next ? "border border-dashed border-violet text-ink" : "border border-dashed border-line-strong text-ink-muted"}`}>
+            {done.has(m) ? <Icon name="check" className="size-4" /> : <span className="font-mono text-xs">{m}</span>}
+            {nombre}
+          </li>
+        ))}
+      </ul>
+    </figure>
+  );
+}

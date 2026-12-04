@@ -4,7 +4,7 @@ import type { Me } from "../lib/api";
 import { Link, btnPrimary, btnSecondary } from "../components/ui";
 import { MODULE_CONTENT } from "../modules";
 import { Icon } from "../game/Icon";
-import { PIEZAS, Tienda } from "../game/Tienda";
+import { PIEZAS, Proyecto } from "../game/Tienda";
 
 // Inicio = el camino: un nodo por módulo, fase por fase, y al lado la tienda de Valeria que se va armando.
 export function Inicio({ me }: { me: Me }) {
@@ -32,7 +32,7 @@ export function Inicio({ me }: { me: Me }) {
         </section>
 
         <div className="lg:hidden">
-          <Tienda done={done} next={next.id} />
+          <Proyecto caseId={me.caseId} done={done} next={next.id} />
         </div>
 
         {PHASES.map((phase) => (
@@ -52,7 +52,7 @@ export function Inicio({ me }: { me: Me }) {
 
       <aside className="hidden lg:block">
         <div className="sticky top-4">
-          <Tienda done={done} next={next.id} />
+          <Proyecto caseId={me.caseId} done={done} next={next.id} />
         </div>
       </aside>
     </div>
