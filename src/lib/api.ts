@@ -20,6 +20,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
+export interface ReviewState { item_id: string; box: number; due_at: string; correct: number; wrong: number }
+
 export const api = {
   me: () => request<Me>("/me"),
   saveCase: (caseId: CaseId, personalization: Personalization, displayName?: string) =>
@@ -28,6 +30,8 @@ export const api = {
     request<{ ok: true }>(`/progress/${moduleId}`, { method: "PUT", body: JSON.stringify({ step, completed }) }),
   getDeliverable: (moduleId: string) =>
     request<{ content: string; version: number; updated_at: string }>(`/deliverables/${moduleId}`),
+  getReview: () => request<{ items: ReviewState[] }>("/review"),
+  answerReview: (itemId: string, ok: boolean) => request<{ ok: true; box: number }>("/review", { method: "POST", body: JSON.stringify({ itemId, ok }) }),
   getLab: <T>(moduleId: string) => request<{ state: T | null }>(`/labs/${moduleId}`),
   saveLab: (moduleId: string, state: unknown) =>
     request<{ ok: true }>(`/labs/${moduleId}`, { method: "PUT", body: JSON.stringify({ state }) }),

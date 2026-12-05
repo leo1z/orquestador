@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { CANVAS_QUESTIONS, isCaseId, isModuleId, type Personalization } from "../shared/content";
+import { INTERVALOS_DIAS, REPASO_IDS } from "../shared/repaso";
 
 type Env = { DB: D1Database };
 type Vars = { userId: string };
@@ -133,6 +134,38 @@ app.put("/labs/:moduleId", async (c) => {
     .bind(c.get("userId"), moduleId, JSON.stringify(body.state))
     .run();
   return c.json({ ok: true });
+});
+
+// Repaso espaciado: estado de cada pregunta y registro de una respuesta.
+app.get("/review", async (c) => {
+  const { results } = await c.env.DB.prepare("SELECT item_id, box, due_at, correct, wrong FROM review_items WHERE user_id = ?1")
+    .bind(c.get("userId"))
+    .all<{ item_id: string; box: number; due_at: string; correct: number; wrong: number }>();
+  return c.json({ items: results ?? [] });
+});
+
+app.post("/review", async (c) => {
+  let body: { itemId?: unknown; ok?: unknown };
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Cuerpo no válido" }, 400);
+  }
+  if (typeof body.itemId !== "string" || !REPASO_IDS.has(body.itemId) || typeof body.ok !== "boolean") return c.json({ error: "Pregunta no válida" }, 400);
+  const prev = await c.env.DB.prepare("SELECT box FROM review_items WHERE user_id = ?1 AND item_id = ?2")
+    .bind(c.get("userId"), body.itemId)
+    .first<{ box: number }>();
+  const box = body.ok ? Math.min((prev?.box ?? -1) + 1, INTERVALOS_DIAS.length - 1) : 0;
+  const days = body.ok ? INTERVALOS_DIAS[box] : 1; // lo fallado ya se repitió en la sesión; vuelve mañana
+  await c.env.DB.prepare(
+    `INSERT INTO review_items (user_id, item_id, box, due_at, correct, wrong)
+     VALUES (?1, ?2, ?3, datetime('now', ?4), ?5, ?6)
+     ON CONFLICT(user_id, item_id) DO UPDATE SET box = ?3, due_at = datetime('now', ?4),
+       correct = correct + ?5, wrong = wrong + ?6, updated_at = datetime('now')`,
+  )
+    .bind(c.get("userId"), body.itemId, box, `+${days} days`, body.ok ? 1 : 0, body.ok ? 0 : 1)
+    .run();
+  return c.json({ ok: true, box });
 });
 
 app.notFound((c) => c.json({ error: "No existe" }, 404));

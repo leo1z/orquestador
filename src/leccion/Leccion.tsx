@@ -18,7 +18,7 @@ export type Pantalla =
 type Pregunta = Extract<Pantalla, { opciones: Opcion[] }>;
 const preguntas = (p: Pantalla): p is Pregunta => p.tipo === "elige" || p.tipo === "predice" || p.tipo === "completa";
 
-export function Leccion({ pantallas, onDone, cierre }: { pantallas: Pantalla[]; onDone?: () => void; cierre?: ReactNode }) {
+export function Leccion({ pantallas, onDone, cierre, onRespuesta }: { pantallas: Pantalla[]; onDone?: () => void; cierre?: ReactNode; onRespuesta?: (index: number, ok: boolean) => void }) {
   const report = useContext(LessonCtx);
   const reduced = useReducedMotion();
   const [cola, setCola] = useState<number[]>(() => pantallas.map((_, i) => i));
@@ -65,6 +65,7 @@ export function Leccion({ pantallas, onDone, cierre }: { pantallas: Pantalla[]; 
   function comprobar() {
     if (eleccion === null) return;
     setRevisada(true);
+    if (pos < pantallas.length) onRespuesta?.(idx, correcta); // solo el primer intento cuenta para el repaso
     if (correcta) sfx.ok();
     else {
       sfx.bad();

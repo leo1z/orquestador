@@ -7,8 +7,8 @@ import { TOOLS, toolById } from "../../shared/tools";
 import { Link, btnPrimary } from "../components/ui";
 import { Icon } from "../game/Icon";
 import { LessonCtx, type SubProgress } from "../game/Secuencia";
-import { setSound, useSound } from "../game/sfx";
 import { Leccion, type Pantalla } from "../leccion/Leccion";
+import { BarraLeccion } from "../leccion/Barra";
 import { GeminiError, getKey, preguntar, setKey } from "../lib/gemini";
 
 /* ── estado local (no sensible): respuestas del diagnóstico, pasos marcados y si terminó ── */
@@ -220,23 +220,12 @@ const PANTALLAS: Pantalla[] = [
 
 export function Base() {
   const [sub, setSub] = useState<SubProgress | null>(null);
-  const sound = useSound();
   const base = useBase();
-  const reduced = useReducedMotion();
-  const frac = sub ? Math.min(1, (sub.i + (sub.ready ? 1 : 0)) / Math.max(1, sub.total)) : 0;
   const pendientes = TOOLS.filter((t) => !t.inKit);
   return (
     <LessonCtx.Provider value={setSub}>
       <div className="mx-auto grid max-w-2xl gap-5">
-        <div className="flex items-center gap-3">
-          <Link href="/" aria-label="Salir al camino" className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted no-underline hover:text-ink"><Icon name="x" /></Link>
-          <div className="h-3 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-label="Avance de la Base de lanzamiento" aria-valuenow={Math.round(frac * 100)} aria-valuemin={0} aria-valuemax={100}>
-            <motion.span className="block h-full rounded-full bg-success" initial={false} animate={{ width: `${frac * 100}%` }} transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 120, damping: 16 }} />
-          </div>
-          <button type="button" onClick={() => setSound(!sound)} aria-pressed={sound} aria-label={sound ? "Apagar sonido" : "Encender sonido"} className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted hover:text-ink">
-            <Icon name={sound ? "sound" : "mute"} />
-          </button>
-        </div>
+        <BarraLeccion sub={sub} label="Avance de la Base de lanzamiento" />
         <p className="eyebrow m-0 text-violet-text">Base de lanzamiento</p>
         <section className="-mx-4 grid gap-5 bg-panel px-4 py-5 text-panel-ink md:mx-0 md:rounded-[22px] md:p-6">
           <Leccion

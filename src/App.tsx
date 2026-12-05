@@ -6,7 +6,8 @@ import { Inicio } from "./pages/Inicio";
 import { Caso } from "./pages/Caso";
 import { Modulo } from "./pages/Modulo";
 import { Expediente } from "./pages/Expediente";
-import { Repaso } from "./pages/Repaso";
+import { Repaso, RepasoSesion } from "./pages/Repaso";
+import { SKILLS, type SkillId } from "../shared/skills";
 import { Base } from "./pages/Base";
 import { Taller, TallerHerramienta } from "./pages/Taller";
 
@@ -38,6 +39,8 @@ export function App() {
   if (path === "/caso") page = <Caso me={me} onSaved={load} />;
   else if (path === "/expediente") page = <Expediente me={me} />;
   else if (path === "/base") return <Shell bare><Base /></Shell>;
+  else if (path === "/repaso/hoy") return <Shell bare><RepasoSesion me={me} /></Shell>;
+  else if (path.startsWith("/repaso/habilidad/") && SKILLS.some((s) => s.id === path.slice(18))) return <Shell bare><RepasoSesion key={path} me={me} skill={path.slice(18) as SkillId} /></Shell>;
   else if (path === "/repaso") page = <Repaso me={me} />;
   else if (path === "/taller") page = <Taller />;
   else if (path.startsWith("/taller/")) page = <TallerHerramienta id={path.slice(8)} />;
