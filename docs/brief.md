@@ -120,6 +120,7 @@ Hasta cerrar las fases A a E no se escribe código nuevo; solo se corrigen error
 | Documento | Qué contiene |
 | --- | --- |
 | `brief.md` | Este documento |
+| `mapa.md` | Qué logra cada módulo y qué produce en cada caso |
 | Investigación UX/UI (`aprendizaje.md`, `juego.md`, `diseno.md`) | Cómo se enseña y cómo se ve |
 | Arquitectura (`TRD.md`, `estructura.md`, `simulaciones.md`, `contenido.md`) | Cómo está construido y cómo se mantiene vigente |
 | Módulos (`docs/modulos/NN.md`) | Investigación y prototipo de cada módulo |
@@ -135,6 +136,7 @@ Hasta cerrar las fases A a E no se escribe código nuevo; solo se corrigen error
 | 9 dic 2026 | Cada concepto se diseña como regla que decide, con su error tentador (método tomado de Game-Anything) |
 | 9 dic 2026 | Abierta para todos con el link desde el piloto; la persona elige por qué caso inicial empezar y los casos complejos se abren por nivel |
 | 9 dic 2026 | Sistema de aprendizaje v2 (`aprendizaje.md`) y plantilla de módulo (`modulos/_plantilla.md`): fase B |
+| 9 dic 2026 | Mapa de módulos y casos (`mapa.md`): fase C |
 | 9 dic 2026 | Brief, investigación, arquitectura, módulos y casos son los documentos fijos; los docs sueltos de claude.ai se retiran al consolidarse |
 
 ## Preguntas abiertas
