@@ -44,7 +44,8 @@ app.get("/me", async (c) => {
   ]);
   return c.json({
     displayName: user?.display_name ?? null,
-    caseId: user?.case_id ?? null,
+    // El caso A (antes del 9 dic 2026) era la repostería de Valeria; pasa al caso 1, que es el mismo negocio.
+    caseId: user?.case_id === "A" ? "1" : user?.case_id && isCaseId(user.case_id) ? user.case_id : null,
     cohortCode: user?.cohort_code ?? null,
     personalization: JSON.parse(user?.personalization ?? "{}") as Personalization,
     progress: progress.results,

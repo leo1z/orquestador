@@ -18,8 +18,19 @@ export type Pantalla =
 type Pregunta = Extract<Pantalla, { opciones: Opcion[] }>;
 const preguntas = (p: Pantalla): p is Pregunta => p.tipo === "elige" || p.tipo === "predice" || p.tipo === "completa";
 
-export function Leccion({ pantallas, onDone, cierre, onRespuesta }: { pantallas: Pantalla[]; onDone?: () => void; cierre?: ReactNode; onRespuesta?: (index: number, ok: boolean) => void }) {
+// Fisher–Yates: el orden de las opciones cambia en cada lección para que la correcta no quede siempre en el mismo lugar.
+function barajar<T>(xs: T[]): T[] {
+  const a = [...xs];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+export function Leccion({ pantallas: originales, onDone, cierre, onRespuesta }: { pantallas: Pantalla[]; onDone?: () => void; cierre?: ReactNode; onRespuesta?: (index: number, ok: boolean) => void }) {
   const report = useContext(LessonCtx);
+  const pantallas = useMemo(() => originales.map((x) => (preguntas(x) ? { ...x, opciones: barajar((x as Pregunta).opciones) } : x)) as Pantalla[], [originales]);
   const reduced = useReducedMotion();
   const [cola, setCola] = useState<number[]>(() => pantallas.map((_, i) => i));
   const [pos, setPos] = useState(0);

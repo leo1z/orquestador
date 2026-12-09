@@ -5,7 +5,7 @@ import { navigate } from "../lib/router";
 import { Guide, btnPrimary, btnSecondary } from "../components/ui";
 
 export function Caso({ me, onSaved }: { me: Me; onSaved: () => void }) {
-  const [caseId, setCaseId] = useState<CaseId | null>(me.caseId ?? "A");
+  const [caseId, setCaseId] = useState<CaseId | null>(me.caseId ?? "1");
   const [answers, setAnswers] = useState<Personalization>(me.personalization);
   const [name, setName] = useState(me.displayName ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -68,7 +68,8 @@ export function Caso({ me, onSaved }: { me: Me; onSaved: () => void }) {
               </span>
               <span className="text-sm">{c.template}</span>
               <span className="text-sm text-ink-muted">Ejemplo: {c.example}</span>
-              {!c.open && <span className="eyebrow mt-1 text-coral">Se abre después del piloto</span>}
+              <span className="text-sm text-ink-muted">IA dentro: {c.ai}</span>
+              <span className={`eyebrow mt-1 ${c.open ? "text-ink-muted" : "text-coral"}`}>Nivel {c.level}{!c.open && " · en preparación"}</span>
             </label>
           );
         })}

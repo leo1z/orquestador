@@ -5,8 +5,8 @@ import type { ReactNode } from "react";
 import { CASES, MODULES } from "../../shared/content";
 import { Icon } from "./Icon";
 
-// Las piezas son contenido del caso (shared/content.ts); este componente dibuja el proyecto del caso A.
-export const PIEZAS: Record<string, string> = CASES.find((c) => c.id === "A")?.project?.pieces ?? {};
+// Las piezas son contenido del caso (shared/content.ts); este componente dibuja el proyecto del caso 1.
+export const PIEZAS: Record<string, string> = CASES.find((c) => c.id === "1")?.project?.pieces ?? {};
 
 const KIT = ["00", "01", "02", "03"];
 const SELLOS: [string, string][] = [["07", "v1"], ["08", "PRD"], ["14", "Arquitectura"], ["15", "Contexto"], ["16", "v12"], ["18", "Local"], ["19", "Pruebas ok"], ["20", "API"], ["23", "Vigilada"], ["26", "Seguro"]];
@@ -105,11 +105,11 @@ export function Tienda({ done, next, className = "" }: { done: Set<string>; next
   );
 }
 
-// «Tu proyecto» de cualquier caso (docs/estructura.md). El caso A tiene su dibujo propio (la tienda);
+// «Tu proyecto» de cualquier caso (docs/estructura.md). El caso 1 tiene su dibujo propio (la tienda);
 // los demás muestran sus piezas en lista hasta que tengan el suyo.
 export function Proyecto({ caseId, done, next }: { caseId?: string | null; done: Set<string>; next?: string }) {
-  const caso = CASES.find((c) => c.id === (caseId ?? "A"));
-  if (!caso?.project || caso.id === "A") return <Tienda done={done} next={next} />;
+  const caso = CASES.find((c) => c.id === (caseId ?? "1"));
+  if (!caso?.project || caso.id === "1") return <Tienda done={done} next={next} />;
   const piezas = Object.entries(caso.project.pieces);
   return (
     <figure className="m-0 grid gap-3" aria-label={`${caso.project.name}: ${piezas.filter(([m]) => done.has(m)).length} de ${piezas.length} piezas`}>

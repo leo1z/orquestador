@@ -18,7 +18,8 @@ export interface Module {
   status: "listo" | "en-diseño" | "pendiente"; // estado de construcción en la plataforma
 }
 
-export type CaseId = "A" | "B" | "C" | "D" | "E" | "F";
+export type CaseId = "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8";
+export type CaseLevel = "inicial" | "intermedio" | "avanzado";
 
 export interface CaseTemplate {
   id: CaseId;
@@ -26,7 +27,9 @@ export interface CaseTemplate {
   template: string;
   choices: string; // lo que la persona personaliza
   example: string; // ejemplo de referencia
-  open: boolean; // si ya se puede elegir (el piloto es A)
+  level: CaseLevel; // inicial se elige desde el inicio; intermedio al terminar un inicial; avanzado al terminar un intermedio (docs/brief.md)
+  ai: string; // qué hace la IA dentro del producto
+  open: boolean; // si ya tiene contenido para elegirse (el piloto es el 1)
   canvas?: CaseCanvas; // guía del lienzo para este caso: ejemplo y sugerencias por pregunta
   brief?: CaseBrief; // explicación del caso: qué es, cómo funciona y qué se personaliza
   project?: CaseProject; // «tu proyecto»: lo que se arma, una pieza por módulo (docs/estructura.md)
@@ -47,8 +50,8 @@ export interface CaseBrief {
   outcome: string; // con qué termina la persona al final del curso
 }
 
-const CASE_A_PROJECT: CaseProject = {
-  name: "La tienda de Valeria",
+const CASE_5_PROJECT: CaseProject = {
+  name: "La tienda de Valeria (web app)",
   pieces: {
   "00": "Tu kit de herramientas",
   "01": "Tu guía de uso de IA",
@@ -82,7 +85,7 @@ const CASE_A_PROJECT: CaseProject = {
 },
 };
 
-const CASE_A_BRIEF: CaseBrief = {
+const CASE_5_BRIEF: CaseBrief = {
   what:
     "La herramienta de venta de un negocio pequeño: un catálogo donde los clientes piden y siguen su pedido, y un panel donde el dueño maneja productos, stock y pedidos. La IA responde a los clientes con la información real del negocio y le prepara al dueño un resumen cada semana.",
   flow: [
@@ -115,7 +118,7 @@ export interface CanvasGuide {
 }
 export type CaseCanvas = Record<CanvasKey, CanvasGuide>;
 
-const CASE_A_CANVAS: CaseCanvas = {
+const CASE_5_CANVAS: CaseCanvas = {
   who: {
     demo: "La repostería de Valeria, que vende pasteles por encargo, y sus clientes de la colonia",
     options: [
@@ -204,13 +207,119 @@ export const MODULES: Module[] = [
   { id: "28", phase: "F6", title: "Medir e iterar", lab: "Plan de medición, analítica instalada, embudo del pedido y tablero que se interpreta", deliverable: "Plan de medición, reporte y backlog de la versión 2", status: "pendiente" },
 ];
 
+const CASE_1_PROJECT: CaseProject = {
+  name: "La landing de Valeria",
+  pieces: {
+    "00": "Tu kit de herramientas",
+    "01": "Tu guía de uso de IA",
+    "02": "Tu plantilla de pedido",
+    "03": "Tu landing v0 publicada",
+    "04": "El problema que resuelve",
+    "05": "Nombre y promesa",
+    "06": "Flujo del pedido",
+    "07": "Alcance de la v1",
+    "08": "PRD",
+    "09": "Recorrido en wireframe",
+    "10": "Componentes de la página",
+    "11": "Look and feel",
+    "12": "Dirección web",
+    "13": "Hoja de pedidos",
+    "14": "Arquitectura",
+    "15": "Contexto para la IA",
+    "16": "Historial de versiones",
+    "17": "Landing que funciona",
+    "18": "Proyecto en tu computadora",
+    "19": "Pruebas pasadas",
+    "20": "Formulario conectado",
+    "21": "Avisos por Telegram",
+    "22": "Publicada en internet",
+    "23": "Salud vigilada",
+    "24": "Respuestas con tus productos",
+    "25": "Resumen de pedidos del día",
+    "26": "Seguridad y costos",
+    "27": "Campaña de Navidad",
+    "28": "Métricas",
+  },
+};
+
+const CASE_1_BRIEF: CaseBrief = {
+  what:
+    "Una página para recibir pedidos de una temporada: muestra los productos, las fechas límite y un formulario que guarda cada pedido en una hoja de cálculo. La IA escribe los textos de la página y confirma cada pedido con un mensaje personalizado.",
+  flow: [
+    "El cliente abre la página desde Instagram, WhatsApp o un QR impreso",
+    "Ve los productos, sus precios y hasta qué día se puede pedir",
+    "Llena el formulario: producto, fecha de entrega y cómo contactarlo",
+    "El pedido queda en la hoja y el dueño recibe un aviso por Telegram",
+    "El cliente recibe una confirmación con los datos de su pedido",
+  ],
+  roles: [
+    { name: "Cliente", does: "Ve la página, elige y deja su pedido" },
+    { name: "Dueño", does: "Revisa los pedidos en la hoja, recibe avisos y confirma la entrega" },
+  ],
+  keep: "Página → formulario → hoja → confirmación. Esa mecánica se mantiene; el negocio y la temporada los cambias por algo que conozcas.",
+  personalize: [
+    { what: "El negocio", examples: "Repostería, comida para fiestas, artesanías, ropa, plantas, o un servicio como fotografía o clases" },
+    { what: "La temporada o el motivo", examples: "Navidad, Día de la Madre, regreso a clases, una feria o un lanzamiento" },
+    { what: "Qué se pide", examples: "Productos con fecha de entrega, reservas de cupo o inscripciones" },
+    { what: "Cómo confirma", examples: "Correo o enlace de WhatsApp con el pedido escrito" },
+  ],
+  outcome: "Tu landing publicada con su propia dirección web, su código en GitHub, pedidos que llegan solos a una hoja con aviso por Telegram, confirmaciones escritas por IA y una campaña de lanzamiento medida.",
+};
+
+const CASE_1_CANVAS: CaseCanvas = {
+  who: {
+    demo: "La repostería de Valeria, que abre pedidos de pasteles para Navidad, y sus clientes de la colonia",
+    options: [
+      "Un negocio de comida que toma pedidos para el Día de la Madre",
+      "Una persona que vende artesanías en una feria y quiere apartados",
+      "Un servicio como fotografía o clases que abre cupos de temporada",
+      "Una tienda de ropa que lanza una colección",
+    ],
+  },
+  problem: {
+    demo: "En diciembre los pedidos llegan por WhatsApp a toda hora, se anotan a mano y algunos se pierden o se confunden las fechas",
+    options: [
+      "Los clientes preguntan lo mismo: precios, sabores, fechas límite",
+      "Se aceptan más pedidos de los que se pueden preparar",
+      "No hay un lugar para ver todos los pedidos de la temporada juntos",
+      "Nadie sabe cuántos pedidos llegaron por cada publicación",
+    ],
+  },
+  data: {
+    demo: "Entra: los pedidos del formulario (producto, fecha de entrega, nombre y contacto). Sale: la lista de pedidos por fecha y la confirmación al cliente",
+    options: [
+      "Entra: reservas de cupo. Sale: cupos que quedan por día",
+      "Entra: inscripciones. Sale: lista de inscritos y confirmación",
+      "Entra: apartados de productos. Sale: qué queda disponible",
+    ],
+  },
+  success: {
+    demo: "Ningún pedido de Navidad se pierde y la mitad llega por la página en vez de mensajes sueltos",
+    options: [
+      "Todos los pedidos de la temporada están en una sola hoja",
+      "Ningún día se aceptan más pedidos de los que se pueden preparar",
+      "Se sabe qué publicación trajo más pedidos",
+    ],
+  },
+  tester: {
+    demo: "Valeria y dos de sus clientas frecuentes",
+    options: [
+      "El dueño del negocio y dos clientes que ya le compran",
+      "Mi familia, si el negocio es familiar",
+      "Mi equipo de la pasantía, haciéndose pasar por clientes",
+    ],
+  },
+};
+
 export const CASES: CaseTemplate[] = [
-  { id: "A", name: "Mi emprendimiento", template: "Catálogo, pedidos y seguimiento para un negocio pequeño", choices: "El negocio, si vende con stock o por encargo, cómo cobra y cómo entrega", example: "Repostería por encargo que hoy recibe los pedidos por WhatsApp", open: true, canvas: CASE_A_CANVAS, brief: CASE_A_BRIEF, project: CASE_A_PROJECT },
-  { id: "B", name: "Copiloto de estudio", template: "Materias, apuntes y entregas con un asistente que responde con tus apuntes", choices: "La materia o curso, cómo captura apuntes y cómo quiere practicar", example: "Una materia de la universidad con quizzes generados de los apuntes", open: false },
-  { id: "C", name: "Mi club o comunidad", template: "Actividades, asistencia y recursos de un grupo", choices: "El grupo, sus actividades y cómo deciden", example: "Club de lectura con votación del próximo libro", open: false },
-  { id: "D", name: "Organizador de mi semana", template: "Tareas, hábitos y metas con un resumen diario", choices: "Qué organiza y por dónde recibe el resumen", example: "Resumen diario por Telegram con las tareas del día", open: false },
-  { id: "E", name: "Pasaporte de evento", template: "Visitar o comprar desbloquea algo", choices: "El evento, qué se colecciona y qué se desbloquea", example: "Chaqueta de jean que se decora con pines en una feria", open: false },
-  { id: "F", name: "Agente de contenido", template: "Contenido mensual para una marca real", choices: "La marca, su tono y sus canales", example: "Emprendimiento de café con calendario de 4 semanas", open: false },
+  { id: "1", name: "Landing page", level: "inicial", template: "Una página que recibe pedidos o reservas de una temporada", choices: "El negocio, la temporada, qué se pide y cómo se confirma", example: "La repostería de Valeria abre pedidos de Navidad", ai: "Escribe los textos y confirma cada pedido con un mensaje personalizado", open: true, canvas: CASE_1_CANVAS, brief: CASE_1_BRIEF, project: CASE_1_PROJECT },
+  { id: "2", name: "Automatización", level: "inicial", template: "Un flujo que recibe solicitudes, las ordena y avisa solo", choices: "El servicio, qué solicitudes llegan y por dónde se avisa", example: "Una clínica dental que agenda citas sin llamadas", ai: "Clasifica cada solicitud y redacta el resumen del día", open: false },
+  { id: "3", name: "Website", level: "inicial", template: "Un sitio de varias páginas con contenido que se edita sin código", choices: "El lugar, sus páginas y qué se actualiza seguido", example: "Un restaurante familiar con menú del día y reservas", ai: "Describe los platos y los traduce para turistas", open: false },
+  { id: "4", name: "Dashboard", level: "intermedio", template: "Un tablero que convierte una hoja de datos en decisiones", choices: "El negocio, sus métricas y de dónde salen los datos", example: "Una marca de ropa que vende por Instagram", ai: "Explica la semana en tres frases y señala lo raro", open: false },
+  { id: "5", name: "Web app", level: "intermedio", template: "Catálogo, pedidos con estados, clientes y panel con login", choices: "El negocio, si vende con stock o por encargo, cómo cobra y cómo entrega", example: "La repostería de Valeria crece y deja los cuadernos", ai: "Sugiere cuánto producir mañana", open: false, canvas: CASE_5_CANVAS, brief: CASE_5_BRIEF, project: CASE_5_PROJECT },
+  { id: "6", name: "App para celular", level: "avanzado", template: "Una app instalable que funciona sin internet", choices: "Qué registra, sus categorías y qué avisos da", example: "Control de gastos con foto del recibo", ai: "Lee el recibo y lo clasifica", open: false },
+  { id: "7", name: "Agente IA", level: "avanzado", template: "Un asistente que responde con tus documentos y usa herramientas", choices: "El negocio, sus documentos y qué puede consultar", example: "Atención de una ferretería con inventario", ai: "Es el producto: responde, consulta y pasa a una persona", open: false },
+  { id: "8", name: "Juego", level: "avanzado", template: "Un juego corto cuyas reglas enseñan cómo funciona algo real", choices: "El negocio o sistema que se simula y sus eventos", example: "Simulador de un puesto de baleadas durante 7 días", ai: "Crea clientes con personalidad y los eventos de cada día", open: false },
 ];
 
 // Lienzo de personalización: 5 preguntas que alimentan todo el expediente.
