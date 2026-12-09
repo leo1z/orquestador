@@ -19,19 +19,9 @@ Estructura de pantalla: objeto visual a la izquierda o al centro; a su lado el c
 - Retos = funciones puras `(estado) => boolean` con texto y pista.
 - El estado y el historial del lab se guardan por persona (para que el instructor los vea).
 
-## Plantilla de ficha (copiar antes de programar un módulo)
+## Ficha de cada módulo
 
-```markdown
-### Módulo NN · Título
-- Objetivo: qué podrá hacer la persona al terminar (1 frase)
-- Conceptos: 3–6 términos con su nombre en inglés
-- Ejercicios: 3–6 micro-ejercicios independientes del caso
-- Lab: objeto visual · piezas · propiedades · valores · qué instrucción genera
-- Retos: 5–8, cada uno con su condición de éxito
-- Aplicar al caso: qué builder guía y qué entregable produce
-- Check: 3–5 preguntas
-- Personaje y pista principal
-```
+Desde el 9 dic 2026 cada módulo tiene su archivo `docs/modulos/NN.md`, copiado de `docs/modulos/_plantilla.md` (metas, investigación, reglas que deciden, escena, lecciones, lab, aplicar, repaso y prueba). Las fichas de abajo son las anteriores; se pasan al formato nuevo al reconstruir cada módulo.
 
 ## Fichas
 

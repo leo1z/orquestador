@@ -34,20 +34,13 @@ Ciclo de entrega, simulaciones por módulo y plan de medición: `docs/simulacion
 
 ## Casos en espiral
 
-- Mismos módulos, otro proyecto. Primero el caso A completo (lleva casi todo a niveles 1 y 2).
-- Al entrar a cada módulo de un caso nuevo: «¿Ya lo sabes?» (3 preguntas en el contexto del caso). Si aprueba, repaso de 5 minutos y salta al lab y a construir.
-- Cada caso tiene 2 o 3 módulos de giro que enseñan algo nuevo:
+Los 8 casos y su detalle están en `docs/brief.md`. Mismos módulos, otro producto; cada caso recorre los 29 módulos con distinta profundidad.
 
-| Caso | Giro |
-| --- | --- |
-| A · Mi emprendimiento | Base: flujo de pedidos, datos, deploy, avisos, asistente con catálogo |
-| B · Copiloto de estudio | RAG a fondo y evals del quiz |
-| C · Mi club o comunidad | Varios usuarios, permisos, votaciones, privacidad de terceros |
-| D · Organizador de mi semana | Tareas programadas, agentes con aprobación, calendario |
-| E · Pasaporte de evento | QR, reglas de desbloqueo, uso en vivo, medir en tiempo real |
-| F · Agente de contenido | Tono de marca, loops con revisión humana, costos, métricas |
+- La persona elige por cuál caso inicial empezar (1 Landing, 2 Automatización, 3 Website). Los intermedios (4 Dashboard, 5 Web app) se abren al terminar un caso inicial; los avanzados (6 App, 7 Agente, 8 Juego), al terminar uno intermedio. Es la única puerta: dentro de un caso nada se bloquea.
+- Al entrar a cada módulo de un caso nuevo: «¿Ya lo sabes?» (3 preguntas con la escena del caso). Si aprueba, repaso de 5 minutos y salta al lab y a construir.
+- Cada caso tiene 2 o 3 módulos de giro que enseñan algo nuevo; se fijan en la fase C (`docs/casos.md`).
 
-**Tu proyecto:** la tienda de Valeria es el proyecto del caso A. Cada caso define sus piezas en `shared/content.ts`; el componente es uno solo.
+**Tu proyecto:** cada caso define sus piezas en `shared/content.ts`; el componente es uno solo.
 
 ## Taller
 
@@ -86,7 +79,7 @@ Mapa «Lo que sé»: las habilidades con su nivel; las que no se practican hace 
 
 Barra inferior en celular (a un lado en computadora): **Camino, Repaso, Taller, Expediente**. Se esconde durante una lección.
 
-Nada se bloquea: el camino recomienda el orden; un módulo dice «vas a usar Sheets» y enlaza a su ficha.
+Dentro de un caso nada se bloquea: el camino recomienda el orden; un módulo dice «vas a usar Sheets» y enlaza a su ficha.
 
 ## Sesión en varios dispositivos
 

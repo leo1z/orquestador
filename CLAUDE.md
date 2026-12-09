@@ -11,7 +11,8 @@ La persona elige uno de **8 casos** (de una landing a un juego, todos con IA den
 | `docs/brief.md` | **Product Brief:** qué es, para quién, los 8 casos, principios, métricas, fases del proyecto y decisiones. Manda sobre los demás |
 | `docs/TRD.md` | Requisitos técnicos (cómo): stack, datos, API, seguridad |
 | `docs/diseno.md` | Sistema de diseño Órbita, reglas anti relleno y personajes |
-| `docs/aprendizaje.md` | **Reglas de cómo se enseña:** 7 reglas, arco del módulo, tipos de pantalla, diseño móvil y 14 heurísticas |
+| `docs/aprendizaje.md` | **Reglas de cómo se enseña (v2):** 8 reglas, regla que decide, arco del módulo, ayudas, tipos de pantalla, móvil, 17 heurísticas, metas y cómo se prueba |
+| `docs/modulos/_plantilla.md` | Plantilla de ficha de cada módulo (`docs/modulos/NN.md`) |
 | `docs/estructura.md` | **Habilidades, casos en espiral, taller de herramientas, repaso y navegación** |
 | `docs/juego.md` | **Gamificación útil:** qué mecánicas sí y cuáles no |
 | `docs/simulaciones.md` | **Piezas de simulación, ciclo de entrega (local, vista previa, producción) y simulación por módulo** |
@@ -41,7 +42,7 @@ npm run deploy             # build + wrangler deploy (la D1 remota tiene aplicad
 ## Cómo trabajamos
 
 1. **Trabajamos por las fases A a H de `docs/brief.md`.** Hasta cerrar A a E no se escribe código nuevo, solo se corrigen errores. El piloto es el caso 1 (landing de la repostería de Valeria); los demás casos se abren uno a la vez. La F0 (00 a 03) es para configurar y experimentar con IA; el proyecto arranca en la F1.
-2. Cada módulo tiene 5 pasos: **Concepto, Ejemplos (bien vs mal hecho), Lab (experimentar o resolver), Refuerzo (ejercicios y check), Aplicar al caso**. Todo lo que se pueda hacer interactivo, se hace. Antes de programar uno, escribe su ficha en `docs/labs.md`.
+2. Cada módulo tiene 5 pasos: **Concepto, Ejemplos (bien vs mal hecho), Lab (experimentar o resolver), Refuerzo (ejercicios y check), Aplicar al caso**. Todo lo que se pueda hacer interactivo, se hace. Antes de programar uno, escribe su ficha en `docs/modulos/NN.md` desde la plantilla.
 3. **Definición de terminado de un módulo:** los 5 pasos funcionan en celular y computadora; el entregable se guarda en el expediente y se exporta en Markdown; una persona sin experiencia lo completa sin ayuda en menos de 90 minutos; todo lo obligatorio funciona con cuentas gratis; el instructor ve el avance.
 4. Agregar un caso = solo contenido en `shared/content.ts` (`brief` con la explicación, `canvas` con ejemplo y sugerencias del lienzo, datos de ejemplo y plantillas), no código nuevo de plataforma.
 5. Commits pequeños, en español, con `npm run build` en verde.
@@ -62,4 +63,4 @@ npm run deploy             # build + wrangler deploy (la D1 remota tiene aplicad
 
 **Arquitectura aprobada el 4 dic 2026** (`docs/aprendizaje.md`, `docs/estructura.md`, `docs/juego.md`, `docs/contenido.md`). También aprobados: `docs/simulaciones.md`, 29 módulos y la habilidad 11 «Entregar y operar». Modelo de datos hecho: `shared/skills.ts` (11 habilidades), `shared/tools.ts` (fichas con fecha y vencimiento; el kit del 00 se deriva de ahí), piezas de «tu proyecto» en `CASES[].project` y `npm run check:content` dentro del build. Falta en D1: plantillas y repaso (llegan con sus pantallas). Hecho también: motor de lecciones (`src/leccion/Leccion.tsx`: explica, elige, predice, completa y libre; hoja de respuesta abajo; lo fallado se repite), navegación de 4 destinos (Camino, Repaso, Taller, Expediente; la lección va sin menú), Taller con fichas (`/taller/:id`), Repaso con «Lo que sé» y `Proyecto` por caso. El Concepto del 00 ya usa el motor. Base de lanzamiento hecha (`/base`, antes del 00): diagnóstico, mapa animado del kit, setup de lo mínimo (gestor, Google, clave de Gemini, Claude) con pasos de las fichas, primera victoria con Gemini desde el navegador (`src/lib/gemini.ts`, elige un modelo Flash disponible) y seguridad; su estado vive en localStorage. GitHub, Cloudflare, ChatGPT y Gemini chat ahora se crean justo a tiempo (16, 22, 01). Repaso hecho: glosario y banco de preguntas en `shared/repaso.ts` (se desbloquean al terminar el módulo o la Base), repaso del día espaciado con cajas de Leitner (`/repaso/hoy`, tabla `review_items`, migración 0003 aplicada en local y remoto), práctica por habilidad (`/repaso/habilidad/:id`) y glosario con búsqueda. Al construir cada módulo, agregar sus términos y preguntas a `shared/repaso.ts`. El código de `CASES` en `shared/content.ts` todavía tiene los 6 casos anteriores; se actualiza con `docs/casos.md`.
 
-**9 dic 2026:** Product Brief aprobado (`docs/brief.md`, reemplaza a `plan.md` y `PRD.md`). Fase actual: **B, sistema de aprendizaje y UX**.
+**9 dic 2026:** Product Brief aprobado (`docs/brief.md`, reemplaza a `plan.md` y `PRD.md`). Fase B hecha el mismo día (`aprendizaje.md` v2 y plantilla de módulo). Fase actual: **C, mapa de los 29 módulos para los 8 casos**.

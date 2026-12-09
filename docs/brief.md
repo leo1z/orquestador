@@ -64,6 +64,16 @@ Van de más fácil a más difícil. Todos recorren los 29 módulos; lo que cambi
 
 Alternativas guardadas: ruta de un vendedor de campo (caso 6) y trivia en vivo para un evento (caso 8).
 
+**Cómo se abren:** la persona elige por cuál empezar entre los casos de nivel inicial; los más complejos se abren cuando llega su momento.
+
+| Nivel | Casos | Se abre |
+| --- | --- | --- |
+| Inicial | 1 Landing, 2 Automatización, 3 Website | Desde el inicio |
+| Intermedio | 4 Dashboard, 5 Web app | Al terminar un caso inicial |
+| Avanzado | 6 App, 7 Agente, 8 Juego | Al terminar un caso intermedio |
+
+El detalle (qué módulos y niveles de habilidad pide cada caso) se fija en la fase C.
+
 **Piloto:** el caso 1. Es el que hacen todos, se valida de punta a punta en poco tiempo y obliga a que cada módulo tenga su versión ligera. Los otros 7 son solo contenido sobre los mismos módulos y se abren uno a la vez.
 
 ## Qué no hacemos
@@ -123,13 +133,13 @@ Hasta cerrar las fases A a E no se escribe código nuevo; solo se corrigen error
 | 7 dic 2026 | Aprendizaje guiado: escena ancla, ver antes de pedir, pistas por niveles, términos que se tocan, guía del módulo |
 | 9 dic 2026 | 8 casos de más fácil a más difícil, con IA en cada producto; piloto en el caso 1 |
 | 9 dic 2026 | Cada concepto se diseña como regla que decide, con su error tentador (método tomado de Game-Anything) |
+| 9 dic 2026 | Abierta para todos con el link desde el piloto; la persona elige por qué caso inicial empezar y los casos complejos se abren por nivel |
+| 9 dic 2026 | Sistema de aprendizaje v2 (`aprendizaje.md`) y plantilla de módulo (`modulos/_plantilla.md`): fase B |
 | 9 dic 2026 | Brief, investigación, arquitectura, módulos y casos son los documentos fijos; los docs sueltos de claude.ai se retiran al consolidarse |
 
 ## Preguntas abiertas
 
 - ¿Quiénes son las 3 a 5 personas del piloto?
-- ¿Se abre a cualquiera con el link desde el piloto o solo a OPSA?
-- ¿La persona hace los 8 casos en orden o elige uno después del caso 1?
 
 ## Material existente para los módulos
 
