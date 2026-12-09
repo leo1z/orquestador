@@ -121,6 +121,23 @@ export const TOOLS: Tool[] = [
     ] },
   },
   {
+    id: "aistudio-build",
+    name: "AI Studio en modo Build",
+    family: "Construir con IA",
+    url: "https://aistudio.google.com/apps",
+    forWhat: "El agente gratis con el que construyes tu producto desde el 03 (v0) y el 17: le pides la app en español, ves la vista previa, la cambias señalando la pantalla, la sincronizas con GitHub y la publicas.",
+    alternatives: "Plan B: exportar el código a GitHub y publicarlo en Cloudflare (ya está en el kit). Claude Code y otros agentes de código piden plan de pago.",
+    inKit: false,
+    opensIn: "03",
+    pricing: {
+      free: "Modo Build gratis con tu cuenta de Google. Publicar en Cloud Run desde AI Studio es gratis hasta 2 apps, sin tarjeta. La app publicada usa tu clave de Gemini para todas las personas que la usan: va con tope de uso.",
+      paid: "Más de 2 apps publicadas o modelos de pago se cobran en Google Cloud.",
+      payWhen: "No hace falta para el curso. Si ya tienes 2 apps publicadas, usa el plan B.",
+      source: "https://cloud.google.com/use-cases/how-to-build-an-app-with-ai · https://ai.google.dev/gemini-api/docs/aistudio-build-mode",
+      verifiedOn: "2026-12-09",
+    },
+  },
+  {
     id: "github",
     name: "GitHub",
     family: "Código y versiones",

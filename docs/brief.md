@@ -144,11 +144,11 @@ Hasta cerrar las fases A a E no se escribe código nuevo; solo se corrigen error
 | 9 dic 2026 | Sistema de aprendizaje v2 (`aprendizaje.md`) y plantilla de módulo (`modulos/_plantilla.md`): fase B |
 | 9 dic 2026 | Mapa de módulos y casos (`mapa.md`): fase C |
 | 9 dic 2026 | Auditoría independiente (`auditoria-plan.md`): habilidad 12 «Verificar», ruta núcleo por caso con horas, v0 publicada en la F0, celular para aprender y computadora para construir, datos inventados con IA gratis, la IA va donde aporta |
+| 9 dic 2026 | Se construye con AI Studio en modo Build (gratis, vista previa, GitHub, publicar en Cloud Run gratis hasta 2 apps); plan B: GitHub + Cloudflare. Ficha `aistudio-build` en `shared/tools.ts` |
 | 9 dic 2026 | Brief, investigación, arquitectura, módulos y casos son los documentos fijos; los docs sueltos de claude.ai se retiran al consolidarse |
 
 ## Preguntas abiertas
 
-- ¿Qué agente de construcción gratis usa la persona en el 17 (AI Studio en modo Build, el CLI gratis de Google u otro) y cuál es el plan B? Se decide en una ficha de `shared/tools.ts` con fecha antes de la fase G; la auditoría confirma que Claude Code no está en el plan gratis.
 
 - ¿Quiénes son las 3 a 5 personas del piloto?
 
