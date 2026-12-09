@@ -12,7 +12,8 @@ export type SkillId =
   | "publicar"
   | "entregar"
   | "ia-producto"
-  | "lanzar";
+  | "lanzar"
+  | "verificar";
 
 export interface Skill {
   id: SkillId;
@@ -33,6 +34,8 @@ export const SKILLS: Skill[] = [
   { id: "entregar", name: "Entregar y operar", modules: ["18", "19", "22", "23"], example: "Un cambio que pasa por local, vista previa y producción, y se vigila" },
   { id: "ia-producto", name: "IA dentro del producto", modules: ["24", "25", "26"], example: "El asistente que responde con el catálogo" },
   { id: "lanzar", name: "Lanzar y medir", modules: ["27", "28"], example: "La campaña y el embudo de la primera semana" },
+  // Transversal: cada módulo enseña una forma de comprobar lo que entrega la IA; a fondo en estos.
+  { id: "verificar", name: "Verificar y revisar", modules: ["02", "07", "19", "26"], example: "Probar el formulario con datos trampa antes de publicar" },
 ];
 
 export const SKILL_LEVELS = ["Lo reconozco", "Lo hago con guía", "Lo hago solo", "Lo adapto"] as const;

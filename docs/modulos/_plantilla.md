@@ -8,9 +8,9 @@ Estado: investigación | prototipo en gris | construido | probado · Última rev
 
 Qué puede hacer la persona al terminar, de forma observable (verbo + qué + condición), con su habilidad y nivel (1 a 4).
 
-| Meta | Habilidad | Nivel |
+| Meta | Habilidad | Nivel | Núcleo o Profundiza |
 | --- | --- | --- |
-| | | |
+| | | | |
 
 ## 2. Investigación del tema
 
@@ -26,6 +26,10 @@ Qué puede hacer la persona al terminar, de forma observable (verbo + qué + con
 | ID | Regla | Fuente | Alcance | Error tentador | Mecánica (acción → consecuencia) | Se verifica con |
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 | | | exacta / simplificada / inventada | | | |
+
+## 3b. Verificar
+
+Qué técnica de verificación enseña o practica este módulo (criterios probados a mano, datos trampa, vista previa, segunda IA con rúbrica, prueba con personas, cuándo pedir a un experto) y sobre qué resultado de la IA.
 
 ## 4. Escena del caso 1
 

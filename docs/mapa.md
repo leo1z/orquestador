@@ -4,43 +4,45 @@ Fase C del Brief, 9 dic 2026. Qué logra cada módulo y qué produce en cada uno
 
 **Cómo se lee:** cada caso recorre los 29 módulos. Lo que está en **negrita** es un **giro**: el módulo donde ese caso enseña algo nuevo y va más a fondo. En los demás, la persona repite la habilidad en otro producto (si ya la sabe, «¿Ya lo sabes?» le deja saltar al lab).
 
+**Ruta núcleo:** la columna «Núcleo caso 1» marca los 14 módulos mínimos para terminar la landing (unas 18 a 22 horas). Donde dice «con», el módulo núcleo absorbe una versión corta del otro. Lo demás es «Profundiza». Cada caso define su ruta núcleo al abrirse.
+
 Casos: 1 Landing · 2 Automatización · 3 Website · 4 Dashboard · 5 Web app · 6 App · 7 Agente · 8 Juego.
 
 ## Metas y habilidades por módulo
 
 La meta está escrita para cualquier caso. El nivel es el que alcanza en su primer caso; los giros lo suben.
 
-| Módulo | La persona… | Habilidad |
-| --- | --- | --- |
-| 00 El orquestador y el kit | Decide qué herramienta usar para cada necesidad y tiene su kit gratis | Pedir |
-| 01 Cómo funciona una IA | Elige app, modo y función según la tarea y explica por qué una IA inventa | Pedir |
-| 02 Pedirle bien a una IA | Arma un pedido con sus 6 piezas y pide la respuesta en Markdown o JSON | Pedir |
-| 03 Lo que puedes construir | Prueba 4 capacidades más allá del chat y elige su caso | Pedir |
-| 04 Entender el problema | Escribe el problema como lo vive el usuario, sin la solución | Definir |
-| 05 Propuesta de valor y brief | Dice para quién es, qué gana y por qué elegirlo | Definir |
-| 06 Lógica y flujos | Convierte una idea en reglas con sus casos raros | Lógica |
-| 07 MVP y alcance | Decide qué entra en la v1 y cómo se prueba | Definir |
-| 08 PRD | Escribe un PRD que otra persona o una IA ejecuta sin preguntar | Definir |
-| 09 UX | Dibuja el recorrido y los wireframes en celular | Experiencia |
-| 10 UI | Nombra componentes y pide cambios precisos | Experiencia |
-| 11 Look and feel | Define la guía visual y sus assets | Experiencia |
-| 12 Cómo funciona la web | Explica el viaje de un dato entre las piezas de su producto | Publicar |
-| 13 Datos | Diseña los datos para poder buscarlos y contarlos | Datos |
-| 14 Arquitectura y TRD | Dibuja las piezas y escribe el TRD | Construir |
-| 15 Context engineering | Prepara el contexto y las tareas para que una IA construya | Pedir y construir |
-| 16 Git y GitHub | Guarda versiones y vuelve atrás | Construir |
-| 17 Prototipar y construir | Construye con IA y valida el prototipo | Construir |
-| 18 Trabajar en local | Corre el proyecto en su computadora y hace un cambio revisado | Entregar |
-| 19 Probar y depurar | Prueba casos raros, lee un error y lo arregla o lo reporta | Entregar |
-| 20 APIs, webhooks y secretos | Conecta servicios sin exponer claves | Conectar |
-| 21 Automatización con nodos | Arma un flujo que corre solo | Conectar |
-| 22 Deploy y entornos | Publica con vista previa y producción | Publicar y entregar |
-| 23 Operar en producción | Se entera cuando algo falla y escribe la nota del incidente | Entregar |
-| 24 RAG | Hace que la IA responda solo con su información | IA en el producto |
-| 25 Agentes y loops | Diseña una tarea que la IA hace en pasos, con aprobación humana | IA en el producto |
-| 26 Evals, costos y seguridad | Evalúa la IA con casos, conoce su costo y sus riesgos | IA en el producto |
-| 27 Campaña y contenido | Planea y produce la campaña de lanzamiento | Lanzar |
-| 28 Medir e iterar | Mide, reporta y decide la v2 | Lanzar |
+| Módulo | La persona… | Habilidad | Núcleo caso 1 |
+| --- | --- | --- | --- |
+| 00 El orquestador y el kit | Decide qué herramienta usar para cada necesidad y tiene su kit gratis | Pedir | Sí |
+| 01 Cómo funciona una IA | Elige app, modo y función según la tarea y explica por qué una IA inventa | Pedir | Profundiza |
+| 02 Pedirle bien a una IA | Arma un pedido con sus 6 piezas y pide la respuesta en Markdown o JSON | Pedir | Sí |
+| 03 Lo que puedes construir | Prueba capacidades más allá del chat, elige su caso y publica la v0 de su producto | Pedir y publicar | Sí (v0 publicada) |
+| 04 Entender el problema | Escribe el problema como lo vive el usuario, sin la solución | Definir | Sí |
+| 05 Propuesta de valor y brief | Dice para quién es, qué gana y por qué elegirlo | Definir | Sí, con 07 |
+| 06 Lógica y flujos | Convierte una idea en reglas con sus casos raros | Lógica | Sí |
+| 07 MVP y alcance | Decide qué entra en la v1 y cómo se prueba | Definir | Profundiza |
+| 08 PRD | Escribe un PRD que otra persona o una IA ejecuta sin preguntar | Definir | Sí |
+| 09 UX | Dibuja el recorrido y los wireframes en celular | Experiencia | Sí, con 10 |
+| 10 UI | Nombra componentes y pide cambios precisos | Experiencia | Profundiza |
+| 11 Look and feel | Define la guía visual y sus assets | Experiencia | Profundiza |
+| 12 Cómo funciona la web | Explica el viaje de un dato entre las piezas de su producto | Publicar | Profundiza |
+| 13 Datos | Diseña los datos para poder buscarlos y contarlos | Datos | Sí |
+| 14 Arquitectura y TRD | Dibuja las piezas y escribe el TRD | Construir | Profundiza |
+| 15 Context engineering | Prepara el contexto y las tareas para que una IA construya | Pedir y construir | Sí |
+| 16 Git y GitHub | Guarda versiones y vuelve atrás | Construir | Profundiza |
+| 17 Prototipar y construir | Construye con IA y valida el prototipo | Construir | Sí |
+| 18 Trabajar en local | Corre el proyecto en su computadora y hace un cambio revisado | Entregar | Profundiza |
+| 19 Probar y depurar | Prueba casos raros, lee un error y lo arregla o lo reporta | Entregar | Profundiza |
+| 20 APIs, webhooks y secretos | Conecta servicios sin exponer claves | Conectar | Profundiza |
+| 21 Automatización con nodos | Arma un flujo que corre solo | Conectar | Profundiza |
+| 22 Deploy y entornos | Publica con vista previa y producción | Publicar y entregar | Sí |
+| 23 Operar en producción | Se entera cuando algo falla y escribe la nota del incidente | Entregar | Profundiza |
+| 24 RAG | Hace que la IA responda solo con su información | IA en el producto | Profundiza |
+| 25 Agentes y loops | Diseña una tarea que la IA hace en pasos, con aprobación humana | IA en el producto | Profundiza |
+| 26 Evals, costos y seguridad | Evalúa la IA con casos, conoce su costo y sus riesgos | IA en el producto | Profundiza |
+| 27 Campaña y contenido | Planea y produce la campaña de lanzamiento | Lanzar | Sí |
+| 28 Medir e iterar | Mide, reporta y decide la v2 | Lanzar | Sí |
 
 ## F0 Arranque (00 a 03)
 
@@ -125,6 +127,7 @@ Igual para todos los casos: es configurar y experimentar con IA. Los ejemplos us
 ## Revisión de cobertura
 
 - Los 8 casos tienen una fila en los 29 módulos: cada uno se recorre de punta a punta.
+- La habilidad 12, Verificar y revisar, no tiene giro: está en todos los módulos y a fondo en 02, 07, 19 y 26.
 - Cada habilidad tiene al menos un giro: Pedir (7), Definir (8), Lógica (2, 7, 8), Experiencia (4, 6, 7, 8), Datos (4, 5), Construir (7), Conectar (2), Publicar (3), Entregar (5), IA en el producto (2, 4, 6, 7, 8), Lanzar (1, 3, 4).
 - El caso 1 es el más ligero en 13, 14 y 24 a 26: es intencional, para que el piloto sea corto. Sus giros están en lanzar y medir.
 

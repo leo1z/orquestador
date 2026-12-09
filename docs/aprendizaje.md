@@ -8,7 +8,7 @@ Fuentes: [investigación de aprendizaje guiado](https://claude.ai/artifact/Emxpy
 
 Los ejercicios preguntaban antes de enseñar y se respondían de memoria, sin la situación a la vista ni dónde consultar. Desde ahora: **nada se pregunta sin escena y sin haberse mostrado antes, y siempre hay ayuda a mano.**
 
-## Las 8 reglas
+## Las 10 reglas
 
 1. **La escena va primero y no se va.** Cada lección ocurre dentro de una situación del caso (quién, qué pasa, qué está en juego) que queda visible arriba toda la lección.
 2. **Cada concepto es una regla que decide.** La persona actúa sobre un objeto, ve la consecuencia y el error tentador falla de verdad. Se aprende decidiendo, no memorizando.
@@ -17,7 +17,9 @@ Los ejercicios preguntaban antes de enseñar y se respondían de memoria, sin la
 5. **Ayuda siempre a mano.** Pistas por niveles, términos que se tocan, guía del módulo. Pedir ayuda no castiga.
 6. **La respuesta enseña, aciertes o no.** Siempre el porqué; «por qué las otras no» a un toque.
 7. **Recordar después de entender.** Preguntas cortas en cada lección, lo fallado se repite al final, repaso espaciado y mezclado, siempre con su escena.
-8. **Explicar con tus palabras.** Después de acertar, de vez en cuando: «¿por qué funcionó?» con razones para elegir. Al cerrar el lab: qué decisiones funcionaron y por qué.
+8. **Verificar lo que entrega la IA.** Cada módulo enseña una forma de comprobar sin leer código: criterios probados a mano, datos trampa, vista previa en el celular, una segunda IA que revisa con rúbrica, prueba con personas, y cuándo pedir a un experto.
+9. **Hacerlo de verdad.** Además de las simulaciones, cada módulo de F1 a F3 tiene un paso donde la IA de la academia genera un borrador real del entregable y la persona lo juzga, lo corrige y explica qué cambió. Cada lección tiene al menos una pantalla donde se escribe.
+10. **Explicar con tus palabras.** Después de acertar, de vez en cuando: «¿por qué funcionó?» con razones para elegir. Al cerrar el lab: qué decisiones funcionaron y por qué.
 
 ## La regla que decide (unidad de diseño)
 
@@ -52,6 +54,7 @@ Cada lección sigue el ritmo **introducir sin castigo → desarrollar → giro (
 
 | Ayuda | Cómo se ve | Regla |
 | --- | --- | --- |
+| Traducir pantalla | En los pasos con herramientas en inglés, «¿Qué dice aquí?» explica en español la pantalla o el error que la persona ve | Con la IA de la academia o con la ficha de la herramienta |
 | Escena | Franja compacta arriba; se toca para ampliarla | Toda lección y todo ítem de repaso la tienen |
 | Pistas | Botón «Pista» junto a «Comprobar», con contador (1 de 3) | 1: recordar la idea · 2: ejemplo parecido · 3: la respuesta con su porqué. Usar la 3 manda la pregunta al repaso |
 | Términos | Palabra subrayada; abre una hoja con definición y ejemplo del caso | Ligado a `GLOSARIO`; se muestra aunque el término no esté desbloqueado |
@@ -73,6 +76,8 @@ Cada lección sigue el ritmo **introducir sin castigo → desarrollar → giro (
 | Encuentra el error | Toca la parte que está mal | Cuenta cuántos faltan |
 | Ordena o clasifica | Arrastra o toca para ubicar | Máximo 6 elementos; arrastrar siempre tiene alternativa de tocar |
 | Por qué | Elige la razón de algo que acaba de acertar | 2 o 3 razones; no cuenta para la barra |
+| Hazlo de verdad | Pide un borrador a la IA (con su clave), lo revisa con una rúbrica y lo corrige | Solo datos inventados; sin clave, copia el pedido a su IA y pega la respuesta |
+| Verifica | Comprueba un resultado con una técnica concreta (datos trampa, criterio, vista previa, segunda IA) | Dice qué encontró y qué cambia |
 | Construye | Escribe o elige una parte de su entregable | Se guarda y aparece en el expediente |
 
 **Respuesta:** hoja inferior. «Comprobar» inactivo hasta elegir; luego verde («Correcto») o coral («Casi») con el porqué de la elegida, «Por qué las otras no» y «Continuar». Lo fallado se repite al final de la lección.
@@ -82,7 +87,7 @@ Cada lección sigue el ritmo **introducir sin castigo → desarrollar → giro (
 - Cada pregunta tiene `ensena` (la pantalla que la enseña) y esa pantalla va antes.
 - Cada lección abre con escena y tiene un ejemplo resuelto antes de su primera pregunta.
 - Cada pregunta de elegir, completar o predecir tiene 3 pistas y `porque` en todas las opciones.
-- Cada ítem del repaso tiene escena y módulo de origen.
+- Cada ítem del repaso tiene escena y módulo de origen, y pregunta por una decisión en esa escena, no por una definición.
 - Cada término marcado en el texto existe en el glosario.
 
 ## Reglas de diseño móvil
@@ -133,7 +138,7 @@ Cada habilidad tiene 4 niveles (`docs/estructura.md`): 1 Lo reconozco, 2 Lo hago
 
 | Fase | Al terminar, la persona |
 | --- | --- |
-| F0 Arranque | Tiene su kit gratis listo; pide a una IA una sección de la landing en Markdown y valida un JSON de productos; eligió su caso |
+| F0 Arranque | Tiene su kit gratis listo; pide a una IA una sección de la landing en Markdown y valida un JSON de productos; eligió su caso y publicó una v0 de su landing |
 | F1 Pensar y definir | Escribe a quién le vende y qué problema resuelve; define el flujo formulario → hoja → confirmación con al menos 3 edge cases (fecha límite, producto agotado, pedido duplicado); fija el alcance v1 y un PRD corto con cómo medirá |
 | F2 Diseñar | Hace el wireframe de la landing en celular, nombra sus componentes y define su guía visual |
 | F3 Entender la técnica | Explica el viaje de un pedido del formulario a la hoja; diseña las columnas de la hoja; dibuja la arquitectura |

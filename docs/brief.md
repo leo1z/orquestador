@@ -15,7 +15,7 @@ Quien entra a un equipo de marketing o emprende usa la IA de forma suelta: pide 
 
 | Quién | Cómo es | Qué necesita |
 | --- | --- | --- |
-| **Persona que aprende** (primero pasantes y equipo Digital de OPSA Marketing; después cualquiera con el link) | Sin experiencia técnica, aprende en español, sobre todo en el celular, en sesiones cortas y sin pagar suscripciones | Saber dónde está y qué sigue, practicar sin miedo a romper, tener ayuda a mano y terminar con algo que pueda mostrar |
+| **Persona que aprende** (pasantes y equipo Digital de OPSA Marketing, y cualquiera con el link) | Sin experiencia técnica, aprende en español, sobre todo en el celular, en sesiones cortas y sin pagar suscripciones | Saber dónde está y qué sigue, practicar sin miedo a romper, tener ayuda a mano y terminar con algo que pueda mostrar |
 | **Instructor** (Leo) | Acompaña cohortes de pasantes | Ver el avance de cada persona, detectar atascos y comentar entregables |
 
 ## Qué promete
@@ -40,16 +40,18 @@ Al terminar un caso, la persona tiene:
 
 - **Aprender decidiendo, no memorizando.** Cada concepto es una regla que decide un resultado visible: la persona actúa sobre un objeto, ve la consecuencia y el error tentador falla de verdad.
 - **El contexto siempre a la vista.** Ninguna pregunta sin escena ni sin haberse enseñado antes; pistas, glosario y guía del módulo siempre a mano.
-- **Celular primero,** y funciona igual en computadora.
+- **Verificar siempre.** Nada que entregue la IA se da por bueno sin comprobarlo: criterios probados a mano, datos trampa, vista previa en el celular, una segunda IA que revisa con rúbrica, prueba con personas y saber cuándo pedir a un experto. Es la habilidad 12 y cruza todos los módulos.
+- **Celular para aprender, computadora para construir.** Las lecciones, el repaso y la F0 a F3 se hacen en el celular; construir y publicar (15 a 23) piden computadora, y la Base lo avisa desde el diagnóstico.
+- **La IA va donde aporta.** Los 8 productos llevan IA, pero en el 05 cada persona decide qué parte resuelve la IA y qué parte basta con una regla o una plantilla, y lo justifica.
 - **Gratis.** Todo lo obligatorio funciona con cuentas gratuitas.
 - **Cero relleno.** Nada de texto genérico, cifras inventadas ni decoración (ver `diseno.md`).
 - **Información con fecha.** Precios, planes y pasos de herramientas llevan fuente y fecha de verificación; si vencen, se marcan en revisión.
-- **Privacidad.** No guardamos claves de API, contraseñas ni datos sensibles de terceros. La clave de Gemini vive solo en el navegador de la persona.
+- **Privacidad y riesgo desde el inicio.** No guardamos claves de API, contraseñas ni datos sensibles de terceros. La clave de Gemini vive solo en el navegador de la persona. Con planes gratis de IA se usan solo datos inventados (el plan gratis de Gemini puede usar lo que se le envía para mejorar sus productos): los casos 2 (clínica) y 6 (gastos) trabajan con pacientes y recibos de ejemplo. Login y pagos, solo con servicios gestionados. Un agente solo lee; cualquier cambio lo aprueba una persona. Todo lo publicado tiene tope diario de uso de la IA. Lo generado con IA se revisa por derechos de autor y se avisa que se usó IA.
 - **Accesible.** Contraste 4.5:1, áreas táctiles de 44 px, estado nunca solo por color.
 
 ## Los 8 casos
 
-Van de más fácil a más difícil. Todos recorren los 29 módulos; lo que cambia es la profundidad de cada uno. Todos tienen IA dentro del producto. El ejemplo es una referencia: cada persona lo cambia por algo suyo.
+Van de más fácil a más difícil. Todos recorren los 29 módulos; lo que cambia es la profundidad de cada uno. Todos tienen IA donde aporta (ver principios). El ejemplo es una referencia: cada persona lo cambia por algo suyo.
 
 | # | Producto | Ejemplo de referencia | IA dentro del producto | Qué aprende nuevo |
 | --- | --- | --- | --- | --- |
@@ -74,6 +76,8 @@ Alternativas guardadas: ruta de un vendedor de campo (caso 6) y trivia en vivo p
 
 El detalle (qué módulos y niveles de habilidad pide cada caso) se fija en la fase C.
 
+**Ruta núcleo y horas.** Cada caso tiene una ruta núcleo (lo mínimo para terminar el producto) y el resto de módulos queda como «Profundiza», que se puede hacer después. En el caso 1 la ruta núcleo son 14 módulos (ver `mapa.md`), unas 18 a 22 horas; el caso completo, unas 40 horas. Los demás casos declaran sus horas al abrirse. Lo primero publicado llega en el módulo 03: una v0 de la landing que se mejora en espiral.
+
 **Piloto:** el caso 1. Es el que hacen todos, se valida de punta a punta en poco tiempo y obliga a que cada módulo tenga su versión ligera. Los otros 7 son solo contenido sobre los mismos módulos y se abren uno a la vez.
 
 ## Qué no hacemos
@@ -88,7 +92,9 @@ El detalle (qué módulos y niveles de habilidad pide cada caso) se fija en la f
 
 | Métrica | Meta |
 | --- | --- |
-| Personas que completan un módulo sin ayuda | Mayoría, en menos de 90 minutos |
+| Personas que completan un módulo sin ayuda | Mayoría, en menos de 90 minutos por sesión, con punto de guardado |
+| Personas que publican su v0 en la F0 | Mayoría |
+| Personas que terminan la ruta núcleo del caso 1 | Se mide desde el piloto para fijar la meta |
 | Acierto en la primera vuelta de cada lección | La mayoría acierta con una pista como máximo; si no, se revisa cómo se enseña |
 | Acierto en el repaso del día siguiente | Se mide desde el piloto para fijar la meta |
 | Personas que llegan a una URL desplegada | Se mide por caso |
@@ -124,7 +130,7 @@ Hasta cerrar las fases A a E no se escribe código nuevo; solo se corrigen error
 | Investigación UX/UI (`aprendizaje.md`, `juego.md`, `diseno.md`) | Cómo se enseña y cómo se ve |
 | Arquitectura (`TRD.md`, `estructura.md`, `simulaciones.md`, `contenido.md`) | Cómo está construido y cómo se mantiene vigente |
 | Módulos (`docs/modulos/NN.md`) | Investigación y prototipo de cada módulo |
-| Casos (`docs/casos.md`) | Los 8 casos con su brief y su lienzo |
+| Casos (`docs/casos.md`) | Los 8 casos: nivel, ruta núcleo, privacidad y su contenido en `shared/content.ts` |
 
 ## Decisiones
 
@@ -137,9 +143,12 @@ Hasta cerrar las fases A a E no se escribe código nuevo; solo se corrigen error
 | 9 dic 2026 | Abierta para todos con el link desde el piloto; la persona elige por qué caso inicial empezar y los casos complejos se abren por nivel |
 | 9 dic 2026 | Sistema de aprendizaje v2 (`aprendizaje.md`) y plantilla de módulo (`modulos/_plantilla.md`): fase B |
 | 9 dic 2026 | Mapa de módulos y casos (`mapa.md`): fase C |
+| 9 dic 2026 | Auditoría independiente (`auditoria-plan.md`): habilidad 12 «Verificar», ruta núcleo por caso con horas, v0 publicada en la F0, celular para aprender y computadora para construir, datos inventados con IA gratis, la IA va donde aporta |
 | 9 dic 2026 | Brief, investigación, arquitectura, módulos y casos son los documentos fijos; los docs sueltos de claude.ai se retiran al consolidarse |
 
 ## Preguntas abiertas
+
+- ¿Qué agente de construcción gratis usa la persona en el 17 (AI Studio en modo Build, el CLI gratis de Google u otro) y cuál es el plan B? Se decide en una ficha de `shared/tools.ts` con fecha antes de la fase G; la auditoría confirma que Claude Code no está en el plan gratis.
 
 - ¿Quiénes son las 3 a 5 personas del piloto?
 

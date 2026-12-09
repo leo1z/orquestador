@@ -29,6 +29,7 @@ Cada pantalla y cada reto se etiqueta con la habilidad que practica. Niveles: 1 
 | Entregar y operar | 18, 19, 22, 23 (y el ciclo de cambio desde el 19) |
 | IA dentro del producto | 24, 25, 26 |
 | Lanzar y medir | 27, 28 |
+| Verificar y revisar | Todos: cada módulo enseña una forma de comprobar lo que entrega la IA; a fondo en 02, 07, 19 y 26 |
 
 Ciclo de entrega, simulaciones por módulo y plan de medición: `docs/simulaciones.md`.
 
