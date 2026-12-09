@@ -28,4 +28,4 @@ Para deploy automático en cada push, conecta este repositorio en el panel de Cl
 ## Documentación
 
 - `CLAUDE.md`: contexto para trabajar con Claude Code.
-- `docs/plan.md`, `docs/PRD.md`, `docs/TRD.md`, `docs/diseno.md`, `docs/labs.md`.
+- `docs/brief.md`, `docs/TRD.md`, `docs/diseno.md`, `docs/labs.md`.

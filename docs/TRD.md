@@ -1,6 +1,6 @@
 # TRD · Orquestador IA 101
 
-Estado: borrador v0.1 · Acompaña a `docs/PRD.md`
+Estado: borrador v0.1 · Acompaña a `docs/brief.md`
 
 ## Arquitectura
 
